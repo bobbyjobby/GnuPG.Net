@@ -1,0 +1,13 @@
+GnuPG.Net
+Copyright (c) 2026 GnuPG.Net contributors
+
+This product is a modified version of GpgApi:
+  GpgApi - Copyright (c) 2011 Jimmy Gilles <jimmygilles@gmail.com>
+  Licensed under the GNU General Public License, version 3.
+  Originally published on NuGet as "GpgAPI" (last release 1.5.0, 2013).
+
+As required by GPLv3 section 5(a), modified files carry a notice stating
+that they were changed. A summary of changes is kept in CHANGELOG.md.
+
+GnuPG is a separate program (https://gnupg.org) and is not distributed
+with this library; it is invoked as an external process.

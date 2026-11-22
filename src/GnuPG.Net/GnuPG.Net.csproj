@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
+    <RootNamespace>GpgApi</RootNamespace>
+    <AssemblyName>GnuPG.Net</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Legacy GpgApi code predates XML-doc completeness; don't fail on missing comments. -->
+    <NoWarn>$(NoWarn);CS1591;CS1572;CS1573;CS1574</NoWarn>
+    <!-- SYSLIB0004: CER calls in SecureStringToCharArrayMarshaler are no-ops on modern .NET but still needed on .NET Framework.
+         SYSLIB0051: serialization constructors on exceptions are kept for API compatibility with GpgApi 1.x. -->
+    <NoWarn>$(NoWarn);SYSLIB0004;SYSLIB0051</NoWarn>
+
+    <PackageId>GnuPG.Net</PackageId>
+    <Version>2.0.0-preview.1</Version>
+    <Description>A modern, cross-platform .NET wrapper around the GnuPG (gpg) command line: encrypt, decrypt, sign, verify and manage keys using the system keyring, gpg-agent and smartcards. Fork of GpgApi by Jimmy Gilles. Supports .NET Framework 4.6.2+ (via netstandard2.0) and .NET 8+.</Description>
+    <PackageTags>gpg;gnupg;pgp;openpgp;encryption;signing;crypto</PackageTags>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/OWNER/GnuPG.Net</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/OWNER/GnuPG.Net</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="All" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="GnuPG.Net.Tests" />
+  </ItemGroup>
+
+</Project>

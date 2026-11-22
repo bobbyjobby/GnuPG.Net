@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <Authors>GnuPG.Net contributors; Jimmy Gilles (original GpgApi)</Authors>
+    <Copyright>Copyright (c) 2011 Jimmy Gilles; Copyright (c) 2026 GnuPG.Net contributors</Copyright>
+  </PropertyGroup>
+</Project>

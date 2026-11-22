@@ -1,0 +1,45 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{34C072E9-63ED-4DC0-BC9B-F33AAD14046A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GnuPG.Net", "src\GnuPG.Net\GnuPG.Net.csproj", "{7FD25E6C-7BEF-4F22-9322-196AFD78A909}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{5971A90A-E7D8-4349-AB75-4BEE73814074}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GnuPG.Net.Tests", "tests\GnuPG.Net.Tests\GnuPG.Net.Tests.csproj", "{0FA0DCE2-30B8-43BA-B01B-9AE57D30D485}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "samples", "samples", "{6907A870-DF27-494E-9E05-56077D2E643D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuickStart", "samples\QuickStart\QuickStart.csproj", "{6BB17AFF-9856-4D9B-8271-ADAF22A40765}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7FD25E6C-7BEF-4F22-9322-196AFD78A909}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7FD25E6C-7BEF-4F22-9322-196AFD78A909}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7FD25E6C-7BEF-4F22-9322-196AFD78A909}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7FD25E6C-7BEF-4F22-9322-196AFD78A909}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0FA0DCE2-30B8-43BA-B01B-9AE57D30D485}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0FA0DCE2-30B8-43BA-B01B-9AE57D30D485}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0FA0DCE2-30B8-43BA-B01B-9AE57D30D485}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0FA0DCE2-30B8-43BA-B01B-9AE57D30D485}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6BB17AFF-9856-4D9B-8271-ADAF22A40765}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6BB17AFF-9856-4D9B-8271-ADAF22A40765}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6BB17AFF-9856-4D9B-8271-ADAF22A40765}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6BB17AFF-9856-4D9B-8271-ADAF22A40765}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{7FD25E6C-7BEF-4F22-9322-196AFD78A909} = {34C072E9-63ED-4DC0-BC9B-F33AAD14046A}
+		{0FA0DCE2-30B8-43BA-B01B-9AE57D30D485} = {5971A90A-E7D8-4349-AB75-4BEE73814074}
+		{6BB17AFF-9856-4D9B-8271-ADAF22A40765} = {6907A870-DF27-494E-9E05-56077D2E643D}
+	EndGlobalSection
+EndGlobal
