@@ -1,6 +1,7 @@
 ﻿#region License
 /*
     Copyright (c) 2011 Jimmy Gilles <jimmygilles@gmail.com>
+    Modified by GnuPG.Net contributors, 2026: added GpgInterfaceMessage.Timeout.
  
     This file is part of GpgApi.
 

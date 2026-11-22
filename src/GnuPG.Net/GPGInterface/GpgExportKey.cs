@@ -1,6 +1,8 @@
 ﻿#region License
 /*
     Copyright (c) 2011 Jimmy Gilles <jimmygilles@gmail.com>
+    Modified by GnuPG.Net contributors, 2026: keep gpg status lines out of the exported key,
+    answer the GnuPG 2.1+ passphrase prompt when exporting a secret key.
  
     This file is part of GpgApi.
 

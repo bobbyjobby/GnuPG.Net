@@ -1,6 +1,7 @@
 ﻿#region License
 /*
     Copyright (c) 2011 Jimmy Gilles <jimmygilles@gmail.com>
+    Modified by GnuPG.Net contributors, 2026: ToDays treats DateTime.MinValue and MaxValue as "never expires".
  
     This file is part of GpgApi.
 

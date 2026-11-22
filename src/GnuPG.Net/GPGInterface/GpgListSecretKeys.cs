@@ -1,6 +1,7 @@
 ﻿#region License
 /*
     Copyright (c) 2011 Jimmy Gilles <jimmygilles@gmail.com>
+    Modified by GnuPG.Net contributors, 2026: keep the primary key's fingerprint on GnuPG 2.x, which emits an fpr record after each subkey.
  
     This file is part of GpgApi.
 

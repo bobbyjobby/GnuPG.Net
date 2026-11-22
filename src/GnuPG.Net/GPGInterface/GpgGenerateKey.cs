@@ -1,6 +1,7 @@
 ﻿#region License
 /*
     Copyright (c) 2011 Jimmy Gilles <jimmygilles@gmail.com>
+    Modified by GnuPG.Net contributors, 2026: use --full-gen-key on GnuPG 2.1+ so the algorithm and key size are respected.
  
     This file is part of GpgApi.
 

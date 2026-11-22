@@ -1,6 +1,8 @@
 ﻿#region License
 /*
     Copyright (c) 2011 Jimmy Gilles <jimmygilles@gmail.com>
+    Modified by GnuPG.Net contributors, 2026: safe escaping of file paths passed to gpg (EscapePath),
+    cross-platform process-tree kill instead of taskkill.exe, JPEG detection without System.Drawing.
  
     This file is part of GpgApi.
 

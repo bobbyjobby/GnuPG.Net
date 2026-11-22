@@ -1,7 +1,6 @@
 #region License
 /*
-    Copyright (c) 2011 Jimmy Gilles <jimmygilles@gmail.com>
-    Modified by GnuPG.Net contributors, 2026.
+    Copyright (c) 2026 GnuPG.Net contributors.
 
     This file is part of GnuPG.Net, a fork of GpgApi.
 
