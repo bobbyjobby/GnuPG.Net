@@ -118,6 +118,25 @@ dotnet test --filter TestCategory!=Integration  # unit tests only (no gpg needed
 
 The integration tests run the real `gpg` against a temporary keyring that is deleted afterwards. They never touch your own keyring. If gpg isn't installed, they're reported as inconclusive.
 
+### Testing against other Linux distros and GnuPG versions
+
+With Docker installed, you can run the tests and the QuickStart sample against each distro's own GnuPG package. They run as a non-root user.
+
+```sh
+./docker/run-tests.sh                 # all distros
+./docker/run-tests.sh noble alpine    # just these ones
+./docker/run-tests.sh -- --filter TestCategory=Integration   # anything after -- goes to dotnet test
+```
+
+| Name | Distro | GnuPG |
+|---|---|---|
+| `jammy` | Ubuntu 22.04 | 2.2.27 |
+| `bookworm` | Debian 12 | 2.2.40 |
+| `noble` | Ubuntu 24.04 | 2.4.4 |
+| `alpine` | Alpine 3.24 (musl) | 2.4.9 |
+
+The test results (`.trx`) are written to `TestResults/docker/<name>/`.
+
 ## Licence
 
 GnuPG.Net is licensed under the **GNU General Public License v3.0 only** ([LICENSE](LICENSE)), the same licence as the GpgApi code it's based on.

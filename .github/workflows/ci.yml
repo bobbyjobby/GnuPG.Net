@@ -58,8 +58,25 @@ jobs:
           name: test-results-${{ matrix.os }}
           path: TestResults
 
+  # Runs the tests and the sample inside containers, against each distro's packaged GnuPG (2.2 and 2.4).
+  docker:
+    name: docker (${{ matrix.distro }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [jammy, bookworm, noble, alpine]
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./docker/run-tests.sh ${{ matrix.distro }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-docker-${{ matrix.distro }}
+          path: TestResults/docker/${{ matrix.distro }}
+
   pack:
-    needs: build-test
+    needs: [build-test, docker]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
