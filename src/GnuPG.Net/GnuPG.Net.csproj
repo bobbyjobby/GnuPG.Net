@@ -17,8 +17,8 @@
     <PackageTags>gpg;gnupg;pgp;openpgp;encryption;signing;crypto</PackageTags>
     <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageProjectUrl>https://github.com/OWNER/GnuPG.Net</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/OWNER/GnuPG.Net</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/bobbyjobby/GnuPG.Net</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/bobbyjobby/GnuPG.Net</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
