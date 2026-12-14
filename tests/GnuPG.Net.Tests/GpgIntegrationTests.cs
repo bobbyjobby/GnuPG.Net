@@ -121,8 +121,25 @@ namespace GnuPG.Net.Tests
             Assert.IsTrue(File.Exists(encrypted));
             CollectionAssert.AreNotEqual(File.ReadAllBytes(plain), File.ReadAllBytes(encrypted));
 
-            await Client.DecryptFileAsync(encrypted, decrypted, TestGpgHome.Passphrase);
+            DecryptResult result = await Client.DecryptFileAsync(encrypted, decrypted, TestGpgHome.Passphrase);
             CollectionAssert.AreEqual(File.ReadAllBytes(plain), File.ReadAllBytes(decrypted));
+            Assert.AreEqual(decrypted, result.OutputFile);
+            Assert.IsNull(result.Signature, "Unsigned data should have no signature.");
+        }
+
+        [TestMethod]
+        public async Task EncryptAndSign_ThenDecrypt_ReportsSignature()
+        {
+            string plain = _home.NewFile("signenc-" + Guid.NewGuid().ToString("N") + ".txt", "signed and encrypted");
+            string encrypted = plain + ".gpg";
+            string decrypted = plain + ".out";
+
+            await Client.EncryptFileAsync(plain, encrypted, new[] { _key.Id }, signWith: _key.Id, signingPassphrase: TestGpgHome.Passphrase);
+            DecryptResult result = await Client.DecryptFileAsync(encrypted, decrypted, TestGpgHome.Passphrase);
+
+            Assert.IsNotNull(result.Signature);
+            Assert.IsTrue(result.Signature!.IsGood);
+            Assert.IsNotNull(result.Signature.KeyId);
         }
 
         [TestMethod]
@@ -156,10 +173,13 @@ namespace GnuPG.Net.Tests
             string signed = plain + ".sig.gpg";
 
             await Client.SignFileAsync(_key.Id, plain, signed, TestGpgHome.Passphrase);
-            GpgVerifySignature verify = await Client.VerifyFileAsync(signed);
+            VerifyResult verify = await Client.VerifyFileAsync(signed);
 
             Assert.IsTrue(verify.IsSigned);
             Assert.IsTrue(verify.IsGoodSignature);
+            Assert.AreEqual(signed, verify.FileName);
+            Assert.IsNotNull(verify.Signature);
+            Assert.IsTrue(verify.Signature!.IsGood);
         }
 
         [TestMethod]
@@ -178,7 +198,10 @@ namespace GnuPG.Net.Tests
             using (TestGpgHome other = TestGpgHome.Create())
             {
                 string file = other.NewFile("key.asc", exported);
-                await other.Client.ImportKeyFileAsync(file);
+                ImportResult import = await other.Client.ImportKeyFileAsync(file);
+                Assert.AreEqual(file, import.FileName);
+                Assert.AreEqual(_fingerprint, import.FingerPrint);
+                Assert.IsTrue(import.Status.HasFlag(Import.NewKey), "Status was " + import.Status);
 
                 IList<Key> keys = await other.Client.ListPublicKeysAsync();
                 Assert.IsTrue(keys.Any(k => k.FingerPrint == _fingerprint));

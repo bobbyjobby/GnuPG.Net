@@ -26,6 +26,12 @@ namespace GpgApi
     {
         public GpgInterfaceStatus Status { get; private set; }
         public GpgInterfaceMessage Message { get; private set; }
+        /// <summary>
+        /// Extra detail about <see cref="Message"/>, such as the missing file name, the offending recipient,
+        /// or the exception that stopped the operation. It is not the operation's output: <see cref="GpgClient"/>
+        /// methods return typed results (<see cref="DecryptResult"/>, <see cref="ImportResult"/>, <see cref="VerifyResult"/>),
+        /// and the low-level operations expose their output as properties.
+        /// </summary>
         public Object Data { get; private set; }
 
         internal static readonly GpgInterfaceResult Started = new GpgInterfaceResult(GpgInterfaceStatus.Started);
