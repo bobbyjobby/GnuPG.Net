@@ -12,6 +12,7 @@ jobs:
   build-test:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -36,13 +37,38 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install gnupg
 
+      # Download the official GnuPG installer and run it silently. `choco install gnupg` hung for
+      # 45 minutes on windows-latest (the package's install script never returned), so we call the
+      # installer ourselves, verify its published SHA-1, and kill it if it runs longer than 5 minutes.
       - name: Install GnuPG (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
+        timeout-minutes: 10
+        env:
+          GNUPG_INSTALLER: gnupg-w32-2.5.22_20260831.exe
+          # From the release announcement: https://lists.gnupg.org/pipermail/gnupg-announce/2026q3/000509.html
+          GNUPG_SHA1: 66b3de1ba9179ced49ecbb0dfccb26d5b08ae4d0
         run: |
-          choco install gnupg -y --no-progress
-          "C:\Program Files (x86)\GnuPG\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
-          "C:\Program Files\GnuPG\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+          $ErrorActionPreference = 'Stop'
+          $exe = Join-Path $env:RUNNER_TEMP $env:GNUPG_INSTALLER
+          Invoke-WebRequest "https://gnupg.org/ftp/gcrypt/binary/$($env:GNUPG_INSTALLER)" -OutFile $exe -MaximumRetryCount 3 -RetryIntervalSec 5
+          $sha1 = (Get-FileHash $exe -Algorithm SHA1).Hash.ToLowerInvariant()
+          if ($sha1 -ne $env:GNUPG_SHA1) { throw "Checksum mismatch for ${exe}: got $sha1" }
+
+          $p = Start-Process -FilePath $exe -ArgumentList '/S' -PassThru
+          if (-not $p.WaitForExit(300000)) {
+            $p | Stop-Process -Force
+            throw 'GnuPG installer did not finish within 5 minutes'
+          }
+          if ($p.ExitCode -ne 0) { throw "GnuPG installer exited with code $($p.ExitCode)" }
+
+          $gpg = @("$env:ProgramFiles\GnuPG\bin\gpg.exe", "${env:ProgramFiles(x86)}\GnuPG\bin\gpg.exe") |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $gpg) { throw 'gpg.exe not found after install' }
+          & $gpg --version
+          # Put GnuPG ahead of Git for Windows' MSYS gpg, and pin GPG_PATH so the tests use it.
+          Split-Path $gpg | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          "GPG_PATH=$gpg" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: gpg version
         run: gpg --version
