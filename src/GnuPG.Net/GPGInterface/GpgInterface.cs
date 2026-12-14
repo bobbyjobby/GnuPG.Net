@@ -108,6 +108,9 @@ namespace GpgApi
         private EventWaitHandle _outputEventWait = null;
         private EventWaitHandle _abortedEventWait = null;
         private EventWaitHandle _exitedEventWait = null;
+#if NET8_0_OR_GREATER
+        private volatile CancellationTokenSource _abortCts = null;
+#endif
 
         static GpgInterface()
         {
@@ -170,13 +173,27 @@ namespace GpgApi
         // ----------------------------------------------------------------------------------------
 
         /// <summary>
-        /// Runs gpg on a background thread and returns a task that completes with the result.
+        /// Runs gpg and returns a task that completes with the result.
         /// Cancelling <paramref name="cancellationToken"/> stops gpg and throws <see cref="OperationCanceledException"/>.
         /// </summary>
+        /// <remarks>
+        /// On .NET 8+ gpg's output is read with async I/O, so no thread is held while gpg runs.
+        /// On netstandard2.0 the operation runs on a dedicated background thread.
+        /// </remarks>
         public Task<GpgInterfaceResult> RunAsync(CancellationToken cancellationToken = default(CancellationToken))
         {
             cancellationToken.ThrowIfCancellationRequested();
 
+#if NET8_0_OR_GREATER
+            // Task.Run only moves the synchronous start-up (locating gpg, starting the process) off the
+            // caller's thread; the rest awaits I/O and holds no thread.
+            return Task.Run(async delegate
+            {
+                GpgInterfaceResult result = await ExecuteCoreAsync(cancellationToken).ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
+                return result;
+            }, cancellationToken);
+#else
             return Task.Factory.StartNew(delegate
             {
                 using (cancellationToken.Register(Abort))
@@ -186,6 +203,7 @@ namespace GpgApi
                     return result;
                 }
             }, cancellationToken, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+#endif
         }
 
         [Obsolete("Use RunAsync(CancellationToken) instead.")]
@@ -223,12 +241,7 @@ namespace GpgApi
 
             try
             {
-                lock (_alreadyUsedLock)
-                {
-                    if (_alreadyUsed)
-                        throw new GpgInterfaceAlreadyUsed();
-                    _alreadyUsed = true;
-                }
+                MarkUsed();
 
                 ResolveExecutable();
 
@@ -236,36 +249,11 @@ namespace GpgApi
                 _abortedEventWait = new ManualResetEvent(_aborted);
                 _exitedEventWait = new ManualResetEvent(false);
 
-                Log("Execute " + this);
-
-                result = GpgInterfaceResult.Started;
-                EmitEvent(result);
-
-                result = BeforeStartProcess();
+                result = PrepareToStart();
                 if (result.Status != GpgInterfaceStatus.Success)
-                {
-                    EmitEvent(result);
                     return result;
-                }
 
-                if (_aborted)
-                {
-                    result = GpgInterfaceResult.UserAbort;
-                    EmitEvent(result);
-                    return result;
-                }
-
-                _process = GetProcess(Arguments());
-                _process.Exited += delegate(Object sender, EventArgs args)
-                {
-                    _processExited = true;
-                    EventWaitHandle exited = _exitedEventWait;
-                    try { if (exited != null) exited.Set(); } catch (ObjectDisposedException) { }
-                };
-                _process.EnableRaisingEvents = true;
-
-                _process.Start();
-                _process.BeginErrorReadLine();
+                StartProcess();
 
                 _outputThread = new Thread(OutputReader) { Name = ToString() + " - OutputReader", IsBackground = true };
                 _outputThread.Start();
@@ -303,43 +291,13 @@ namespace GpgApi
 
                     GpgOutput output;
                     while (!_aborted && _output.TryDequeue(out output))
-                    {
-                        Log(output.Str);
-                        result = ProcessLine(output.Str);
-
-                        if (result.Status == GpgInterfaceStatus.Success)
-                            continue;
-
-                        EmitEvent(result);
-
-                        if (result.Status == GpgInterfaceStatus.Error)
-                        {
-                            _aborted = true;
-                            break;
-                        }
-                    }
+                        result = HandleLine(output.Str);
 
                     if (_processExited && _outputThread == null)
                         break;
                 }
 
-                if (_timedOut)
-                {
-                    result = new GpgInterfaceResult(GpgInterfaceStatus.Error, GpgInterfaceMessage.Timeout, timeout);
-                    EmitEvent(result);
-                }
-                else if (!_aborted)
-                {
-                    result = GpgInterfaceResult.Success;
-                    EmitEvent(result);
-                }
-                else if (result.Status != GpgInterfaceStatus.Error)
-                {
-                    result = GpgInterfaceResult.UserAbort;
-                    EmitEvent(result);
-                }
-
-                Log("Exit");
+                result = Finish(result, timeout);
             }
             catch (Exception e)
             {
@@ -351,6 +309,209 @@ namespace GpgApi
                 CleanUp();
             }
 
+            return result;
+        }
+
+#if NET8_0_OR_GREATER
+        /// <summary>
+        /// Async counterpart of <see cref="Execute"/>: reads gpg's status output with async stream reads
+        /// and waits for exit with <see cref="Process.WaitForExitAsync"/>, so no thread is blocked.
+        /// Abort, cancellation and timeout all stop gpg by killing it, which ends the pending read.
+        /// </summary>
+        private async Task<GpgInterfaceResult> ExecuteCoreAsync(CancellationToken cancellationToken)
+        {
+            GpgInterfaceResult result = null;
+            TimeSpan? timeout = Options != null ? Options.Timeout : null;
+            CancellationTokenSource timeoutCts = null;
+            CancellationTokenSource stopCts = null;
+            CancellationTokenRegistration stopRegistration = default(CancellationTokenRegistration);
+
+            try
+            {
+                MarkUsed();
+
+                ResolveExecutable();
+
+                result = PrepareToStart();
+                if (result.Status != GpgInterfaceStatus.Success)
+                    return result;
+
+                timeoutCts = timeout.HasValue ? new CancellationTokenSource(timeout.Value) : new CancellationTokenSource();
+                stopCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
+                _abortCts = stopCts;
+                if (_aborted)
+                    stopCts.Cancel(); // Abort() raced with the assignment above.
+
+                StartProcess();
+
+                Process process = _process;
+                CancellationTokenSource timeoutSource = timeoutCts;
+                stopRegistration = stopCts.Token.Register(delegate
+                {
+                    if (!_aborted && timeoutSource.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+                        _timedOut = true;
+                    _aborted = true;
+
+                    // Closing gpg's stdout completes the pending read below.
+                    try
+                    {
+                        if (!process.HasExited)
+                            Utils.KillProcessTree(process);
+                    }
+                    catch
+                    {
+                        // Already gone.
+                    }
+                });
+
+                Stream stdout = process.StandardOutput.BaseStream;
+                Byte[] buffer = new Byte[1024];
+                LineSplitter splitter = new LineSplitter();
+
+                while (!_aborted)
+                {
+                    Int32 count = await stdout.ReadAsync(buffer, 0, buffer.Length, CancellationToken.None).ConfigureAwait(false);
+                    if (count == 0)
+                    {
+                        splitter.Flush();
+                        DrainLines(splitter, ref result);
+                        break;
+                    }
+
+                    splitter.Append(buffer, count);
+                    DrainLines(splitter, ref result);
+                }
+
+                if (!_aborted)
+                {
+                    try
+                    {
+                        await process.WaitForExitAsync(stopCts.Token).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        // Aborted, cancelled or timed out while gpg was shutting down.
+                    }
+                }
+
+                result = Finish(result, timeout);
+            }
+            catch (Exception e)
+            {
+                result = new GpgInterfaceResult(GpgInterfaceStatus.Error, GpgInterfaceMessage.None, e);
+                EmitEvent(result);
+            }
+            finally
+            {
+                // Disposing the registration waits for a running kill callback before the process is disposed.
+                stopRegistration.Dispose();
+                _abortCts = null;
+                if (stopCts != null)
+                    stopCts.Dispose();
+                if (timeoutCts != null)
+                    timeoutCts.Dispose();
+                CleanUp();
+            }
+
+            return result;
+        }
+
+        private void DrainLines(LineSplitter splitter, ref GpgInterfaceResult result)
+        {
+            Byte[] line;
+            while (!_aborted && splitter.TryTake(out line))
+                result = HandleLine(new GpgOutput(line).Str);
+        }
+#endif
+
+        private void MarkUsed()
+        {
+            lock (_alreadyUsedLock)
+            {
+                if (_alreadyUsed)
+                    throw new GpgInterfaceAlreadyUsed();
+                _alreadyUsed = true;
+            }
+        }
+
+        /// <summary>
+        /// Emits Started and runs <see cref="BeforeStartProcess"/>. Returns Success when gpg should be started;
+        /// any other result has already been emitted and should be returned as is.
+        /// </summary>
+        private GpgInterfaceResult PrepareToStart()
+        {
+            Log("Execute " + this);
+
+            EmitEvent(GpgInterfaceResult.Started);
+
+            GpgInterfaceResult result = BeforeStartProcess();
+            if (result.Status != GpgInterfaceStatus.Success)
+            {
+                EmitEvent(result);
+                return result;
+            }
+
+            if (_aborted)
+            {
+                result = GpgInterfaceResult.UserAbort;
+                EmitEvent(result);
+                return result;
+            }
+
+            return GpgInterfaceResult.Success;
+        }
+
+        private void StartProcess()
+        {
+            _process = GetProcess(Arguments());
+            _process.Exited += delegate(Object sender, EventArgs args)
+            {
+                _processExited = true;
+                EventWaitHandle exited = _exitedEventWait;
+                try { if (exited != null) exited.Set(); } catch (ObjectDisposedException) { }
+            };
+            _process.EnableRaisingEvents = true;
+
+            _process.Start();
+            _process.BeginErrorReadLine();
+        }
+
+        /// <summary>Logs and processes one status line; an Error result aborts the run.</summary>
+        private GpgInterfaceResult HandleLine(String line)
+        {
+            Log(line);
+            GpgInterfaceResult result = ProcessLine(line);
+
+            if (result.Status != GpgInterfaceStatus.Success)
+            {
+                EmitEvent(result);
+
+                if (result.Status == GpgInterfaceStatus.Error)
+                    _aborted = true;
+            }
+
+            return result;
+        }
+
+        private GpgInterfaceResult Finish(GpgInterfaceResult result, TimeSpan? timeout)
+        {
+            if (_timedOut)
+            {
+                result = new GpgInterfaceResult(GpgInterfaceStatus.Error, GpgInterfaceMessage.Timeout, timeout);
+                EmitEvent(result);
+            }
+            else if (!_aborted)
+            {
+                result = GpgInterfaceResult.Success;
+                EmitEvent(result);
+            }
+            else if (result.Status != GpgInterfaceStatus.Error)
+            {
+                result = GpgInterfaceResult.UserAbort;
+                EmitEvent(result);
+            }
+
+            Log("Exit");
             return result;
         }
 
@@ -371,6 +532,19 @@ namespace GpgApi
             {
                 // Already finished.
             }
+
+#if NET8_0_OR_GREATER
+            CancellationTokenSource abortCts = _abortCts;
+            try
+            {
+                if (abortCts != null)
+                    abortCts.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Already finished.
+            }
+#endif
         }
 
         private void ResolveExecutable()
