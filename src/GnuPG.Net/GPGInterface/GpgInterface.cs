@@ -24,6 +24,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Security;
 using System.Text;
@@ -533,8 +534,11 @@ namespace GpgApi
         // internal AND protected
         internal void WriteLine(Object str)
         {
-            if (_process != null)
-                _process.StandardInput.WriteLine(str);
+            if (_process == null)
+                return;
+
+            String line = Convert.ToString(str, CultureInfo.InvariantCulture) ?? String.Empty;
+            WriteRawLine(EncodeLine(line.ToCharArray()));
         }
 
         // internal AND protected
@@ -548,9 +552,42 @@ namespace GpgApi
 
             using (SecureStringToCharArrayMarshaler m = new SecureStringToCharArrayMarshaler(password))
             {
-                _process.StandardInput.Write(m.Value);
-                _process.StandardInput.WriteLine();
+                Byte[] bytes = EncodeLine(m.Value);
+                try
+                {
+                    WriteRawLine(bytes);
+                }
+                finally
+                {
+                    Array.Clear(bytes, 0, bytes.Length);
+                }
             }
+        }
+
+        private static readonly Encoding CommandEncoding = new UTF8Encoding(false);
+
+        /// <summary>
+        /// Encodes one line for gpg's command fd: the characters as UTF-8 (no BOM) followed by a newline.
+        /// gpg is started with <c>--display-charset utf-8</c>, so it expects UTF-8 on every target framework.
+        /// </summary>
+        internal static Byte[] EncodeLine(Char[] chars)
+        {
+            Byte[] newLine = CommandEncoding.GetBytes(Environment.NewLine);
+            Int32 count = chars == null ? 0 : CommandEncoding.GetByteCount(chars);
+            Byte[] bytes = new Byte[count + newLine.Length];
+            if (count > 0)
+                CommandEncoding.GetBytes(chars, 0, chars.Length, bytes, 0);
+            Buffer.BlockCopy(newLine, 0, bytes, count, newLine.Length);
+            return bytes;
+        }
+
+        // Writes straight to the pipe so the bytes don't depend on Process.StandardInput's encoding,
+        // which can't be set on netstandard2.0 and defaults to the ANSI code page on .NET Framework.
+        private void WriteRawLine(Byte[] bytes)
+        {
+            Stream stdin = _process.StandardInput.BaseStream;
+            stdin.Write(bytes, 0, bytes.Length);
+            stdin.Flush();
         }
 
         internal Boolean IsNullOrEmpty(SecureString str)
@@ -610,20 +647,10 @@ namespace GpgApi
                 RedirectStandardInput = true
             };
 
-#if NETCOREAPP2_1_OR_GREATER
-            info.StandardInputEncoding = new UTF8Encoding(false);
-#endif
-
             Process process = new Process { StartInfo = info };
             process.ErrorDataReceived += ErrorDataReceived;
 
             return process;
-        }
-
-        // internal AND protected
-        internal static String EncodeString(String str)
-        {
-            return Encoding.Default.GetString(Encoding.UTF8.GetBytes(str));
         }
 
         private void OutputReader()
