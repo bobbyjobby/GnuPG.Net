@@ -19,6 +19,8 @@
 #endregion License
 
 using System;
+using System.Globalization;
+using System.Collections.Generic;
 using System.Security;
 
 namespace GpgApi
@@ -47,9 +49,9 @@ namespace GpgApi
         }
 
         // internal AND protected
-        internal override String Arguments()
+        internal override List<String> Arguments()
         {
-            return "--edit-key " + KeyId + " uid " + Index + " primary save";
+            return new List<String> { "--edit-key", KeyId.ToString(), "uid", Index.ToString(CultureInfo.InvariantCulture), "primary", "save" };
         }
 
         // internal AND protected

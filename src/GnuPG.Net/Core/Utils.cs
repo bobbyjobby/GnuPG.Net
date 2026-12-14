@@ -21,6 +21,7 @@
 #endregion License
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -79,6 +80,29 @@ namespace GpgApi
             {
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Joins arguments into a single command line, quoting each one with <see cref="EscapePath"/>
+        /// so that every element reaches the process as exactly one argument. Used on targets
+        /// without <c>ProcessStartInfo.ArgumentList</c>.
+        /// </summary>
+        /// <param name="arguments">The arguments to join.</param>
+        /// <returns>The command line.</returns>
+        public static String JoinArguments(IEnumerable<String> arguments)
+        {
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            if (arguments == null)
+                return String.Empty;
+
+            foreach (String argument in arguments)
+            {
+                if (sb.Length > 0)
+                    sb.Append(' ');
+                sb.Append(EscapePath(argument));
+            }
+
+            return sb.ToString();
         }
 
         /// <summary>

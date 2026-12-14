@@ -59,7 +59,7 @@ namespace GnuPG.Net.Tests
                 ExePath = gpgPath,
                 HomeDir = Path,
                 Timeout = TimeSpan.FromMinutes(2),
-                ExtraArguments = "--trust-model always",
+                ExtraArguments = { "--trust-model", "always" },
             };
             Client = new GpgClient(Options);
         }

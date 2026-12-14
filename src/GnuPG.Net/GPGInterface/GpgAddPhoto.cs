@@ -19,6 +19,7 @@
 #endregion License
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Security;
 
@@ -66,9 +67,9 @@ namespace GpgApi
         private Boolean _alreadyAsked2 = false;
 
         // internal AND protected
-        internal override String Arguments()
+        internal override List<String> Arguments()
         {
-            return "--edit-key " + KeyId + " addphoto save";
+            return new List<String> { "--edit-key", KeyId.ToString(), "addphoto", "save" };
         }
 
         // internal AND protected

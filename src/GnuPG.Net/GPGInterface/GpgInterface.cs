@@ -23,6 +23,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Security;
@@ -513,9 +514,9 @@ namespace GpgApi
         // ----------------------------------------------------------------------------------------
 
         // internal AND protected
-        internal virtual String Arguments()
+        internal virtual List<String> Arguments()
         {
-            return null;
+            return new List<String>();
         }
 
         // internal AND protected
@@ -575,40 +576,86 @@ namespace GpgApi
 
         // ----------------------------------------------------------------------------------------
 
-        private Process GetProcess(String arguments)
+        /// <summary>
+        /// Builds the full gpg argument list: the common options, then <see cref="GpgOptions.ExtraArguments"/>,
+        /// then the operation's own <paramref name="arguments"/>. Each element is passed to gpg as exactly one argument.
+        /// </summary>
+        internal List<String> BuildArguments(IList<String> arguments)
         {
+            List<String> result = new List<String>();
+
+            Boolean hasStatusFd = false;
+            if (arguments != null)
+            {
+                foreach (String argument in arguments)
+                {
+                    if (argument != null && argument.StartsWith("--status-fd=", StringComparison.Ordinal))
+                        hasStatusFd = true;
+                }
+            }
+
+            if (!hasStatusFd)
+                result.Add("--status-fd=1");
+
             String homeDir = (Options != null ? Options.HomeDir : null) ?? HomeDir;
-            if (String.IsNullOrWhiteSpace(homeDir))
-                homeDir = String.Empty;
-            else
-                homeDir = "--homedir " + Utils.EscapePath(homeDir) + " ";
+            if (!String.IsNullOrWhiteSpace(homeDir))
+            {
+                result.Add("--homedir");
+                result.Add(homeDir);
+            }
 
             // GnuPG 2.1+ asks for passphrases through gpg-agent/pinentry. Loopback mode routes the
             // request back to us (GET_HIDDEN passphrase.enter on the status fd), which is what the
             // command-fd protocol below relies on.
-            String pinentry = IsModernGpg ? "--pinentry-mode loopback " : String.Empty;
+            if (IsModernGpg)
+            {
+                result.Add("--pinentry-mode");
+                result.Add("loopback");
+            }
 
-            String extra = Options != null && !String.IsNullOrWhiteSpace(Options.ExtraArguments)
-                ? Options.ExtraArguments.Trim() + " "
-                : String.Empty;
+            result.Add("--command-fd=0");
+            result.Add("--no-verbose");
+            result.Add("--no-greeting");
+            result.Add("--no-secmem-warning");
+            result.Add("--no-tty");
+            result.Add("--display-charset");
+            result.Add("utf-8");
 
-            arguments = (arguments.Contains("--status-fd=") ? "" : "--status-fd=1 ")
-                      + homeDir
-                      + pinentry
-                      + "--command-fd=0 --no-verbose --no-greeting --no-secmem-warning --no-tty --display-charset utf-8 "
-                      + extra
-                      + arguments;
+            if (Options != null && Options.ExtraArguments != null)
+            {
+                foreach (String extra in Options.ExtraArguments)
+                {
+                    if (extra != null)
+                        result.Add(extra);
+                }
+            }
+
+            if (arguments != null)
+                result.AddRange(arguments);
+
+            return result;
+        }
+
+        private Process GetProcess(IList<String> arguments)
+        {
+            List<String> allArguments = BuildArguments(arguments);
 
             ProcessStartInfo info = new ProcessStartInfo
             {
                 FileName = ResolvedExePath,
-                Arguments = arguments,
                 CreateNoWindow = true,
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 RedirectStandardInput = true
             };
+
+#if NETCOREAPP2_1_OR_GREATER
+            foreach (String argument in allArguments)
+                info.ArgumentList.Add(argument ?? String.Empty);
+#else
+            info.Arguments = Utils.JoinArguments(allArguments);
+#endif
 
 #if NETCOREAPP2_1_OR_GREATER
             info.StandardInputEncoding = new UTF8Encoding(false);

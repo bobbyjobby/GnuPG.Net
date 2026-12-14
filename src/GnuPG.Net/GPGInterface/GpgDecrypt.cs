@@ -19,6 +19,7 @@
 #endregion License
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Security;
@@ -89,13 +90,9 @@ namespace GpgApi
         private Boolean _googPassphrase = false;
 
         // internal AND protected
-        internal override String Arguments()
+        internal override List<String> Arguments()
         {
-            String args = "";
-            args += "--output " + Utils.EscapePath(DecryptedFileName);
-            args += " ";
-            args += "--decrypt " + Utils.EscapePath(EncryptedFileName);
-            return args;
+            return new List<String> { "--output", DecryptedFileName, "--decrypt", EncryptedFileName };
         }
 
         // internal AND protected

@@ -20,6 +20,7 @@
 #endregion License
 
 using System;
+using System.Collections.Generic;
 using System.Security;
 
 namespace GpgApi
@@ -77,10 +78,10 @@ namespace GpgApi
         }
 
         // internal AND protected
-        internal override String Arguments()
+        internal override List<String> Arguments()
         {
             // GnuPG 2.1+ "--gen-key" no longer prompts for algorithm/size; "--full-gen-key" does.
-            return (IsModernGpg ? "--full-gen-key" : "--gen-key") + " --allow-freeform-uid";
+            return new List<String> { IsModernGpg ? "--full-gen-key" : "--gen-key", "--allow-freeform-uid" };
         }
 
         // internal AND protected

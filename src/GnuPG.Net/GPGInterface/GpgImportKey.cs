@@ -83,12 +83,12 @@ namespace GpgApi
         }
 
         // internal AND protected
-        internal override String Arguments()
+        internal override List<String> Arguments()
         {
             if (FileName != null)
-                return "--import " + Utils.EscapePath(FileName);
+                return new List<String> { "--import", FileName };
 
-            return "--keyserver " + String.Join(",", Servers) + " --recv-keys " + KeyId;
+            return new List<String> { "--keyserver", String.Join(",", Servers), "--recv-keys", KeyId.ToString() };
         }
 
         // internal AND protected
