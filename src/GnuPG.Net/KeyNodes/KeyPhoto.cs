@@ -20,14 +20,14 @@
 
 using System;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     public sealed class KeyPhoto : AbstractKeySignable
     {
         public UInt32 Index { get; set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.KeyPhoto"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.KeyPhoto"/> class.
         /// </summary>
         public KeyPhoto()
         {

@@ -20,7 +20,7 @@
 
 using System;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     public sealed class KeySignature
     {
@@ -29,7 +29,7 @@ namespace GpgApi
         public Boolean Revoked { get; set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.KeySignature"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.KeySignature"/> class.
         /// </summary>
         public KeySignature()
         {

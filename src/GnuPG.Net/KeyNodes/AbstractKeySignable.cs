@@ -20,7 +20,7 @@
 
 using System.Collections.Generic;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     public abstract class AbstractKeySignable
     {

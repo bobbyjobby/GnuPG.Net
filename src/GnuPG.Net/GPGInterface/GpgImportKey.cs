@@ -23,7 +23,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Imports a key from either a file or from a keyserver.
@@ -31,10 +31,10 @@ namespace GpgApi
     /// otherwise it is imported from the keyserver (the keyid must be specified in that case).
     /// </summary>
     /// <remarks>
-    /// Here is the list of <see cref="GpgApi.GpgInterfaceMessage"/> used by this class.
+    /// Here is the list of <see cref="GnuPG.Net.GpgInterfaceMessage"/> used by this class.
     /// <list type="bullet">
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.FileNotFound"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.DataError"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.FileNotFound"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.DataError"/></term></item>
     /// </list>
     /// </remarks>
     public class GpgImportKey : GpgInterface
@@ -46,7 +46,7 @@ namespace GpgApi
         public Import Import { get; private set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgImportKey"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgImportKey"/> class.
         /// </summary>
         /// <param name="keyId"></param>
         /// <param name="servers"></param>
@@ -67,7 +67,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgImportKey"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgImportKey"/> class.
         /// </summary>
         /// <param name="fileName"></param>
         public GpgImportKey(String fileName)

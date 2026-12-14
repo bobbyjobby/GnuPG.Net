@@ -2,7 +2,7 @@
 
 A modern, cross-platform .NET wrapper around the **GnuPG (`gpg`) command line**. Use it to encrypt, decrypt, sign, verify and manage keys with the user's real GnuPG keyring, gpg-agent and smartcards.
 
-GnuPG.Net is a maintained fork of [GpgApi](https://www.nuget.org/packages/GpgAPI) by Jimmy Gilles (last released in 2013 for .NET Framework). It keeps GpgApi's API and adds the changes a modern codebase needs.
+GnuPG.Net is a maintained fork of [GpgApi](https://www.nuget.org/packages/GpgAPI) by Jimmy Gilles (last released in 2013 for .NET Framework). It keeps GpgApi's classes and adds the changes a modern codebase needs.
 
 | | |
 |---|---|
@@ -42,7 +42,7 @@ GnuPG.Net finds `gpg` automatically. It checks the `GPG_PATH` environment variab
 ## Quick start
 
 ```csharp
-using GpgApi;
+using GnuPG.Net;
 
 var gpg = new GpgClient(new GpgOptions
 {
@@ -98,8 +98,9 @@ The `netstandard2.0` build runs on .NET Framework 4.6.2 and later, and is tested
 
 ## Upgrading from GpgApi 1.x
 
-The namespace is still `GpgApi`, so most code compiles unchanged. The differences are:
+The differences are:
 
+- **The namespace is now `GnuPG.Net`.** Replace `using GpgApi;` with `using GnuPG.Net;` (and any fully qualified `GpgApi.` names). Class names are unchanged, including `GpgApiException`.
 - **`GpgLoadPhoto.Image` is now `GpgLoadPhoto.Photo` (`byte[]`).** The `System.Drawing` dependency is gone because it only works on Windows on modern .NET. Load the JPEG bytes with the imaging library you prefer.
 - **`ExecuteAsync(...)` is obsolete.** Use `RunAsync(CancellationToken)` instead.
 - **The static `GpgInterface.ExePath` / `HomeDir` still work** as defaults. Set `Options` on each instance when you need different settings side by side.

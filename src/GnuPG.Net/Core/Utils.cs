@@ -26,7 +26,7 @@ using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     internal static class Utils
     {

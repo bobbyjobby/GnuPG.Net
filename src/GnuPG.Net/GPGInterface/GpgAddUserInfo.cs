@@ -21,7 +21,7 @@
 using System;
 using System.Security;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Adds a new user info to a key.
@@ -34,7 +34,7 @@ namespace GpgApi
         public String Comment { get; private set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgAddUserInfo"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgAddUserInfo"/> class.
         /// </summary>
         /// <param name="keyId"></param>
         /// <param name="name"></param>

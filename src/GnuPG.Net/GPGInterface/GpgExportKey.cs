@@ -23,7 +23,7 @@
 using System;
 using System.Text;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Exports a key to a string.
@@ -42,7 +42,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgExportKey"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgExportKey"/> class.
         /// </summary>
         /// <param name="keyId"></param>
         /// <param name="privateKey"></param>

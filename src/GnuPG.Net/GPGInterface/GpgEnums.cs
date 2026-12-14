@@ -19,7 +19,7 @@
 */
 #endregion License
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     public enum GpgInterfaceStatus
     {
@@ -29,7 +29,7 @@ namespace GpgApi
         Started,
 
         /// <summary>
-        /// Process is currently processing, see <see cref="GpgApi.GpgInterfaceMessage"/> for more information
+        /// Process is currently processing, see <see cref="GnuPG.Net.GpgInterfaceMessage"/> for more information
         /// </summary>
         Processing,
 
@@ -45,7 +45,7 @@ namespace GpgApi
         None,
 
         /// <summary>
-        /// The user aborted the operation by using the method <see cref="GpgApi.GpgInterface.Abort"/>.
+        /// The user aborted the operation by using the method <see cref="GnuPG.Net.GpgInterface.Abort"/>.
         /// </summary>
         Aborted,
 

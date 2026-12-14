@@ -21,7 +21,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     public sealed class Key
     {
@@ -67,7 +67,7 @@ namespace GpgApi
 
         /// <summary>
         /// Expiration date of the key.
-        /// The expiration date can also be <see cref="GpgApi.GpgDateTime.IsUnlimited">unlimited</see>.
+        /// The expiration date can also be <see cref="GnuPG.Net.GpgDateTime.IsUnlimited">unlimited</see>.
         /// </summary>
         public GpgDateTime ExpirationDate { get; set; }
 
@@ -92,7 +92,7 @@ namespace GpgApi
         public IList<KeySub> SubKeys { get; private set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.Key"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.Key"/> class.
         /// </summary>
         public Key()
         {

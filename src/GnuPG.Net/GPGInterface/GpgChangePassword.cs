@@ -21,7 +21,7 @@
 using System;
 using System.Security;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Changes a key's password.
@@ -31,7 +31,7 @@ namespace GpgApi
         public KeyId KeyId { get; private set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgChangePassword"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgChangePassword"/> class.
         /// </summary>
         /// <param name="keyId"></param>
         /// <exception cref="System.ArgumentNullException"/>

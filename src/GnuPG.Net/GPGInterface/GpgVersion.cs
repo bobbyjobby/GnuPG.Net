@@ -20,7 +20,7 @@
 
 using System;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Gets the version of GPG.

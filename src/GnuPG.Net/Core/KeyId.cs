@@ -22,7 +22,7 @@ using System;
 using System.Text.RegularExpressions;
 using System.Security.Permissions;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Represents a key id.
@@ -45,7 +45,7 @@ namespace GpgApi
         private readonly String _keyId;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.KeyId"/> class to the specified keyid.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.KeyId"/> class to the specified keyid.
         /// </summary>
         /// <param name="keyId">A key id.</param>
         /// <exception cref="InvalidKeyIdException"><paramref name="keyId"/> is not a valid key id.</exception>
@@ -66,7 +66,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Returns the hash code for this <see cref="GpgApi.KeyId"/>.
+        /// Returns the hash code for this <see cref="GnuPG.Net.KeyId"/>.
         /// </summary>
         /// <returns>A 32-bit signed integer hash code.</returns>
         public override Int32 GetHashCode()
@@ -75,9 +75,9 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether the specified <see cref="System.Object"/> equals the current <see cref="GpgApi.KeyId"/>.
+        /// Determines whether the specified <see cref="System.Object"/> equals the current <see cref="GnuPG.Net.KeyId"/>.
         /// </summary>
-        /// <param name="obj">The object to compare with the current <see cref="GpgApi.KeyId"/>.</param>
+        /// <param name="obj">The object to compare with the current <see cref="GnuPG.Net.KeyId"/>.</param>
         /// <returns>true if the specified Object equals the current KeyId; otherwise false.</returns>
         public override Boolean Equals(Object obj)
         {
@@ -85,9 +85,9 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether the specified <see cref="GpgApi.KeyId"/> equals the current <see cref="GpgApi.KeyId"/>.
+        /// Determines whether the specified <see cref="GnuPG.Net.KeyId"/> equals the current <see cref="GnuPG.Net.KeyId"/>.
         /// </summary>
-        /// <param name="other">The KeyId to compare with the current <see cref="GpgApi.KeyId"/>.</param>
+        /// <param name="other">The KeyId to compare with the current <see cref="GnuPG.Net.KeyId"/>.</param>
         /// <returns>true if the specified KeyId equals the current KeyId; otherwise false.</returns>
         public Boolean Equals(KeyId other)
         {
@@ -95,7 +95,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether two <see cref="GpgApi.KeyId"/>s are equals.
+        /// Determines whether two <see cref="GnuPG.Net.KeyId"/>s are equals.
         /// </summary>
         /// <param name="keyId1">The first KeyId to compare</param>
         /// <param name="keyId2">The second KeyId to compare</param>
@@ -112,7 +112,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether two <see cref="GpgApi.KeyId"/>s are equals.
+        /// Determines whether two <see cref="GnuPG.Net.KeyId"/>s are equals.
         /// </summary>
         /// <param name="keyId1">The first KeyId to compare</param>
         /// <param name="keyId2">The second KeyId to compare</param>
@@ -123,7 +123,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether two <see cref="GpgApi.KeyId"/>s are differents.
+        /// Determines whether two <see cref="GnuPG.Net.KeyId"/>s are differents.
         /// </summary>
         /// <param name="keyId1">The first KeyId to compare</param>
         /// <param name="keyId2">The second KeyId to compare</param>

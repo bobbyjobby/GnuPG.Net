@@ -20,7 +20,7 @@
 
 using System;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     public sealed class KeyUserInfo : AbstractKeySignable
     {
@@ -30,7 +30,7 @@ namespace GpgApi
         public String Comment { get; set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.KeyUserInfo"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.KeyUserInfo"/> class.
         /// </summary>
         public KeyUserInfo()
         {

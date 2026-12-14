@@ -21,7 +21,7 @@
 using System;
 using System.Text.RegularExpressions;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Represents a valid email address.
@@ -44,7 +44,7 @@ namespace GpgApi
         private readonly String _email;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.Email"/> class to the specified email.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.Email"/> class to the specified email.
         /// </summary>
         /// <param name="email">An email address.</param>
         /// <exception cref="InvalidEmailAddressException"><paramref name="email"/> is not a valid email address.</exception>
@@ -65,7 +65,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Returns the hash code for this <see cref="GpgApi.Email"/>.
+        /// Returns the hash code for this <see cref="GnuPG.Net.Email"/>.
         /// </summary>
         /// <returns>A 32-bit signed integer hash code.</returns>
         public override Int32 GetHashCode()
@@ -74,9 +74,9 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether the specified <see cref="System.Object"/> equals the current <see cref="GpgApi.Email"/>.
+        /// Determines whether the specified <see cref="System.Object"/> equals the current <see cref="GnuPG.Net.Email"/>.
         /// </summary>
-        /// <param name="obj">The object to compare with the current <see cref="GpgApi.Email"/>.</param>
+        /// <param name="obj">The object to compare with the current <see cref="GnuPG.Net.Email"/>.</param>
         /// <returns>true if the specified Object equals the current Email; otherwise false.</returns>
         public override Boolean Equals(Object obj)
         {
@@ -84,9 +84,9 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether the specified <see cref="GpgApi.Email"/> equals the current <see cref="GpgApi.Email"/>.
+        /// Determines whether the specified <see cref="GnuPG.Net.Email"/> equals the current <see cref="GnuPG.Net.Email"/>.
         /// </summary>
-        /// <param name="other">The Email to compare with the current <see cref="GpgApi.Email"/>.</param>
+        /// <param name="other">The Email to compare with the current <see cref="GnuPG.Net.Email"/>.</param>
         /// <returns>true if the specified Email equals the current Email; otherwise false.</returns>
         public Boolean Equals(Email other)
         {
@@ -94,7 +94,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether two <see cref="GpgApi.Email"/>s are equals.
+        /// Determines whether two <see cref="GnuPG.Net.Email"/>s are equals.
         /// </summary>
         /// <param name="email1">The first Email to compare</param>
         /// <param name="email2">The second Email to compare</param>
@@ -111,7 +111,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether two <see cref="GpgApi.Email"/>s are equals.
+        /// Determines whether two <see cref="GnuPG.Net.Email"/>s are equals.
         /// </summary>
         /// <param name="email1">The first Email to compare</param>
         /// <param name="email2">The second Email to compare</param>
@@ -122,7 +122,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether two <see cref="GpgApi.Email"/>s are differents.
+        /// Determines whether two <see cref="GnuPG.Net.Email"/>s are differents.
         /// </summary>
         /// <param name="email1">The first Email to compare</param>
         /// <param name="email2">The second Email to compare</param>

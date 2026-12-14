@@ -22,7 +22,7 @@ using System;
 using System.IO;
 using System.Security;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Adds a photo to the specified key.
@@ -33,10 +33,10 @@ namespace GpgApi
     /// If the photo is too big (in KB), this action method will NOT ask for a confirmation.
     /// So you can resize the image before adding it to the key.
     /// <br/><br/>
-    /// Here is the list of <see cref="GpgApi.GpgInterfaceMessage"/> used by this class.
+    /// Here is the list of <see cref="GnuPG.Net.GpgInterfaceMessage"/> used by this class.
     /// <list type="bullet">
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.FileNotFound"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.InvalidImageFormat"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.FileNotFound"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.InvalidImageFormat"/></term></item>
     /// </list>
     /// </remarks>
     public sealed class GpgAddPhoto : GpgInterface
@@ -45,7 +45,7 @@ namespace GpgApi
         public String PhotoPath { get; private set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgAddPhoto"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgAddPhoto"/> class.
         /// </summary>
         /// <param name="keyId"></param>
         /// <param name="photoPath"></param>

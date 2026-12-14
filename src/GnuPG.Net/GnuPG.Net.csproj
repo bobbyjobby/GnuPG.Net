@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
-    <RootNamespace>GpgApi</RootNamespace>
+    <RootNamespace>GnuPG.Net</RootNamespace>
     <AssemblyName>GnuPG.Net</AssemblyName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- Legacy GpgApi code predates XML-doc completeness; don't fail on missing comments. -->

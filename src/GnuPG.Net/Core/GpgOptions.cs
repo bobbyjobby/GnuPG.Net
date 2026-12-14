@@ -22,7 +22,7 @@
 
 using System;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Per-operation settings for running gpg. Pass an instance to <see cref="GpgInterface.Options"/>

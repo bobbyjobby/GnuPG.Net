@@ -21,7 +21,7 @@
 using System;
 using System.Security;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Defines a specified user info as the primary user info of a key.
@@ -32,7 +32,7 @@ namespace GpgApi
         public UInt32 Index { get; private set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgChangePrimaryUserInfo"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgChangePrimaryUserInfo"/> class.
         /// </summary>
         /// <param name="keyId"></param>
         /// <param name="index"></param>

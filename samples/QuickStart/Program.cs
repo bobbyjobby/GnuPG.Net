@@ -1,5 +1,5 @@
 // GnuPG.Net quick start. Uses a throwaway keyring, so it is safe to run on any machine with gpg installed.
-using GpgApi;
+using GnuPG.Net;
 
 string home = Path.Combine(OperatingSystem.IsWindows() ? Path.GetTempPath() : "/tmp", "gpgnet-sample-" + Guid.NewGuid().ToString("N")[..6]);
 Directory.CreateDirectory(home);

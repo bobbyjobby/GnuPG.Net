@@ -21,7 +21,7 @@
 using System;
 using System.Security;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Changes the expiration date of a key.
@@ -33,7 +33,7 @@ namespace GpgApi
         public DateTime ExpirationDate { get; private set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgChangeExpiration"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgChangeExpiration"/> class.
         /// </summary>
         /// <param name="keyId"></param>
         /// <param name="expirationDate"></param>

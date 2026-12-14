@@ -22,7 +22,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
-using GpgApi;
+using GnuPG.Net;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace GnuPG.Net.Tests
