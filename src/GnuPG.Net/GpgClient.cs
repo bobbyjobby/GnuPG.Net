@@ -103,11 +103,11 @@ namespace GpgApi
         }
 
         /// <summary>Imports keys from a file and returns the import details.</summary>
-        public async Task<GpgImportKey> ImportKeyFileAsync(string fileName, CancellationToken cancellationToken = default)
+        public async Task<ImportResult> ImportKeyFileAsync(string fileName, CancellationToken cancellationToken = default)
         {
             var op = new GpgImportKey(fileName);
             await RunAsync("ImportKey", op, null, cancellationToken).ConfigureAwait(false);
-            return op;
+            return new ImportResult(op);
         }
 
         /// <summary>Exports a public key as ASCII-armored text.</summary>
@@ -182,13 +182,13 @@ namespace GpgApi
 
         /// <summary>
         /// Decrypts a file. <paramref name="passphrase"/> is the secret key's passphrase, or the symmetric passphrase.
-        /// Returns the operation so callers can inspect signature details (<see cref="GpgDecrypt.IsSigned"/> etc.).
+        /// Returns details of the decrypted data, including any signature it carried (<see cref="DecryptResult.Signature"/>).
         /// </summary>
-        public async Task<GpgDecrypt> DecryptFileAsync(string inputFile, string outputFile, string? passphrase = null, CancellationToken cancellationToken = default)
+        public async Task<DecryptResult> DecryptFileAsync(string inputFile, string outputFile, string? passphrase = null, CancellationToken cancellationToken = default)
         {
             var op = new GpgDecrypt(inputFile, outputFile);
             await RunAsync("Decrypt", op, passphrase == null ? null : (Func<AskPassphraseInfo, string>)(_ => passphrase), cancellationToken).ConfigureAwait(false);
-            return op;
+            return new DecryptResult(op);
         }
 
         // ---------------------------------------------------------------- Sign / verify
@@ -199,12 +199,12 @@ namespace GpgApi
             return RunAsync("Sign", new GpgSign(signingKey, inputFile, outputFile, armored), _ => passphrase, cancellationToken);
         }
 
-        /// <summary>Verifies a signed file and returns the signature details. Does not throw for a bad signature; check <see cref="GpgVerifySignature.IsGoodSignature"/>.</summary>
-        public async Task<GpgVerifySignature> VerifyFileAsync(string signedFile, CancellationToken cancellationToken = default)
+        /// <summary>Verifies a signed file and returns the signature details. Does not throw for a bad signature; check <see cref="VerifyResult.IsGoodSignature"/>.</summary>
+        public async Task<VerifyResult> VerifyFileAsync(string signedFile, CancellationToken cancellationToken = default)
         {
             var op = new GpgVerifySignature(signedFile);
             await RunAsync("Verify", op, null, cancellationToken).ConfigureAwait(false);
-            return op;
+            return new VerifyResult(op);
         }
 
         // ---------------------------------------------------------------- Plumbing

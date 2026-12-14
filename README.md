@@ -56,14 +56,14 @@ Key alice = keys.First(k => k.UserInfos.Any(u => u.Email == new Email("alice@exa
 await gpg.EncryptFileAsync("report.pdf", "report.pdf.gpg", new[] { alice.Id });
 
 // Decrypt
-GpgDecrypt result = await gpg.DecryptFileAsync("report.pdf.gpg", "report.pdf", passphrase: "my key passphrase");
+DecryptResult result = await gpg.DecryptFileAsync("report.pdf.gpg", "report.pdf", passphrase: "my key passphrase");
 
 // Password-only (symmetric) encryption
 await gpg.EncryptFileSymmetricAsync("notes.txt", "notes.txt.gpg", "a strong passphrase");
 
 // Sign and verify
 await gpg.SignFileAsync(alice.Id, "release.zip", "release.zip.gpg", "my key passphrase");
-GpgVerifySignature check = await gpg.VerifyFileAsync("release.zip.gpg");
+VerifyResult check = await gpg.VerifyFileAsync("release.zip.gpg");
 Console.WriteLine(check.IsGoodSignature);
 ```
 

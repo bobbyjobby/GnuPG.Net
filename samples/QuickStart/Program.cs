@@ -30,7 +30,7 @@ try
 
     // 4. Sign and verify.
     await gpg.SignFileAsync(key.Id, plain, plain + ".signed", passphrase);
-    GpgVerifySignature verify = await gpg.VerifyFileAsync(plain + ".signed");
+    VerifyResult verify = await gpg.VerifyFileAsync(plain + ".signed");
     Console.WriteLine($"Signature good: {verify.IsGoodSignature}");
 
     // 5. Export the public key.

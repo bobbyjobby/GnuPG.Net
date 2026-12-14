@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed / breaking
+- `GpgClient.DecryptFileAsync`, `ImportKeyFileAsync` and `VerifyFileAsync` now return typed results (`DecryptResult`, `ImportResult`, `VerifyResult`, with signature details in `SignatureInfo`) instead of the raw `GpgDecrypt`, `GpgImportKey` and `GpgVerifySignature` operation objects. The low-level operation classes are unchanged.
+
 ## 2.0.0-preview.1
 
 First release of GnuPG.Net, forked from GpgApi 1.5.0 (Jimmy Gilles, 2013) by way of a netstandard2.0 port.
