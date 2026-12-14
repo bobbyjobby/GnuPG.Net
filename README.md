@@ -102,7 +102,7 @@ The namespace is still `GpgApi`, so most code compiles unchanged. The difference
 
 - **`GpgLoadPhoto.Image` is now `GpgLoadPhoto.Photo` (`byte[]`).** The `System.Drawing` dependency is gone because it only works on Windows on modern .NET. Load the JPEG bytes with the imaging library you prefer.
 - **`ExecuteAsync(...)` is obsolete.** Use `RunAsync(CancellationToken)` instead.
-- **The static `GpgInterface.ExePath` / `HomeDir` still work** as defaults. Set `Options` on each instance when you need different settings side by side.
+- **The static `GpgInterface.ExePath`, `HomeDir` and `SynchronizationContext` are obsolete.** `ExePath` and `HomeDir` still work as process-wide defaults, but set `GpgOptions` on each instance (or pass it to `GpgClient`) instead. Rather than `SynchronizationContext`, use `RunAsync` and `await` it: marshalling with `SynchronizationContext.Send` can deadlock a UI app that blocks on the result.
 - **When `ExePath` isn't set, gpg is located automatically** instead of throwing.
 - **`GpgConvert.ToDays(DateTime.MinValue)` now returns `0`** ("never expires").
 

@@ -65,6 +65,19 @@ namespace GnuPG.Net.Tests
             Assert.AreEqual(10, GpgConvert.ToDays(DateTime.Today.AddDays(10)));
         }
 
+        [DataTestMethod]
+        [DataRow(nameof(GpgInterface.ExePath))]
+        [DataRow(nameof(GpgInterface.HomeDir))]
+        [DataRow(nameof(GpgInterface.SynchronizationContext))]
+        public void ProcessWideStatics_AreObsolete(string name)
+        {
+            var property = typeof(GpgInterface).GetProperty(name, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            Assert.IsNotNull(property);
+            var attribute = (ObsoleteAttribute)Attribute.GetCustomAttribute(property, typeof(ObsoleteAttribute));
+            Assert.IsNotNull(attribute, name + " should be [Obsolete]");
+            Assert.IsFalse(attribute.IsError, "Obsolete statics must keep compiling for existing callers");
+        }
+
         [TestMethod]
         public void GpgOptions_CloneIsIndependent()
         {
