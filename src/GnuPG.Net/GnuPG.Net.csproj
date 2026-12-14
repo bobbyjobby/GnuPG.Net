@@ -7,9 +7,8 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- Legacy GpgApi code predates XML-doc completeness; don't fail on missing comments. -->
     <NoWarn>$(NoWarn);CS1591;CS1572;CS1573;CS1574</NoWarn>
-    <!-- SYSLIB0004: CER calls in SecureStringToCharArrayMarshaler are no-ops on modern .NET but still needed on .NET Framework.
-         SYSLIB0051: serialization constructors on exceptions are kept for API compatibility with GpgApi 1.x. -->
-    <NoWarn>$(NoWarn);SYSLIB0004;SYSLIB0051</NoWarn>
+    <!-- SYSLIB0051: serialization constructors on exceptions are kept for API compatibility with GpgApi 1.x. -->
+    <NoWarn>$(NoWarn);SYSLIB0051</NoWarn>
 
     <PackageId>GnuPG.Net</PackageId>
     <Version>2.0.0-preview.1</Version>

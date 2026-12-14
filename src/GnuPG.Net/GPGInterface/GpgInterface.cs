@@ -25,6 +25,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Security;
 using System.Text;
 using System.Threading;
@@ -66,14 +67,19 @@ namespace GpgApi
 
         /// <summary>
         /// Called when gpg needs a passphrase. Return null or an empty string to abort.
-        /// </summary>
-        public Func<AskPassphraseInfo, SecureString> AskPassphrase { get; set; }
-
-        /// <summary>
-        /// Plain-string alternative to <see cref="AskPassphrase"/>, used when <see cref="AskPassphrase"/> is null.
-        /// <see cref="SecureString"/> is not recommended for new development on modern .NET.
+        /// This is the recommended way to supply passphrases. It takes precedence over <see cref="AskPassphrase"/>.
         /// </summary>
         public Func<AskPassphraseInfo, String> PassphraseProvider { get; set; }
+
+        /// <summary>
+        /// <see cref="SecureString"/> callback kept for compatibility with GpgApi 1.x. Used only when
+        /// <see cref="PassphraseProvider"/> is null. Return null or an empty string to abort.
+        /// </summary>
+        /// <remarks>
+        /// The passphrase has to be written to gpg's standard input as plain text, so <see cref="SecureString"/>
+        /// gives no real protection here, and Microsoft advises against it for new code. Use <see cref="PassphraseProvider"/>.
+        /// </remarks>
+        public Func<AskPassphraseInfo, SecureString> AskPassphrase { get; set; }
 
         public TextWriter LogWriter { get; set; }
 
@@ -138,22 +144,26 @@ namespace GpgApi
         }
 
         // internal AND protected
-        internal SecureString InternalAskPassphrase(String userid, Boolean isnewpassphrase = false, Boolean issymmetric = false)
+        /// <summary>
+        /// Asks the caller for a passphrase. Returns null when the caller supplied none (abort).
+        /// The returned buffer is cleared by <see cref="WritePassword"/>.
+        /// </summary>
+        internal Char[] InternalAskPassphrase(String userid, Boolean isnewpassphrase = false, Boolean issymmetric = false)
         {
             AskPassphraseInfo info = new AskPassphraseInfo(userid, isnewpassphrase, issymmetric, issymmetric ? 1 : PassphraseMaxTries - _tries);
 
-            SecureString result = null;
+            Char[] result = null;
 
             Action ask = delegate
             {
-                if (AskPassphrase != null)
-                {
-                    result = AskPassphrase(info);
-                }
-                else if (PassphraseProvider != null)
+                if (PassphraseProvider != null)
                 {
                     String text = PassphraseProvider(info);
-                    result = String.IsNullOrEmpty(text) ? null : GetSecureStringFromString(text);
+                    result = String.IsNullOrEmpty(text) ? null : text.ToCharArray();
+                }
+                else if (AskPassphrase != null)
+                {
+                    result = ToCharArray(AskPassphrase(info));
                 }
             };
 
@@ -538,29 +548,51 @@ namespace GpgApi
         }
 
         // internal AND protected
-        internal void WritePassword(SecureString password)
+        /// <summary>Writes the passphrase and a newline to gpg's command fd, then clears <paramref name="password"/>.</summary>
+        internal void WritePassword(Char[] password)
         {
-            if (_process == null)
-                return;
-
-            if (!password.IsReadOnly())
-                throw new GpgApiException("The SecureString \"password\" must be readonly");
-
-            using (SecureStringToCharArrayMarshaler m = new SecureStringToCharArrayMarshaler(password))
+            try
             {
-                _process.StandardInput.Write(m.Value);
+                if (_process == null)
+                    return;
+
+                _process.StandardInput.Write(password);
                 _process.StandardInput.WriteLine();
+            }
+            finally
+            {
+                Array.Clear(password, 0, password.Length);
             }
         }
 
-        internal Boolean IsNullOrEmpty(SecureString str)
+        internal static Boolean IsNullOrEmpty(Char[] password)
         {
-            return str == null || str.Length == 0;
+            return password == null || password.Length == 0;
+        }
+
+        /// <summary>Copies a <see cref="SecureString"/> into a new char array, or returns null if it is null or empty.</summary>
+        internal static Char[] ToCharArray(SecureString secureString)
+        {
+            if (secureString == null || secureString.Length == 0)
+                return null;
+
+            Char[] chars = new Char[secureString.Length];
+            IntPtr ptr = IntPtr.Zero;
+            try
+            {
+                ptr = Marshal.SecureStringToGlobalAllocUnicode(secureString);
+                Marshal.Copy(ptr, chars, 0, chars.Length);
+            }
+            finally
+            {
+                if (ptr != IntPtr.Zero)
+                    Marshal.ZeroFreeGlobalAllocUnicode(ptr);
+            }
+            return chars;
         }
 
         /// <summary>
-        /// This method is here just for conveniences.
-        /// You will lose all the benefit of a SecureString if you use this method.
+        /// Kept for compatibility with GpgApi 1.x. Prefer setting <see cref="PassphraseProvider"/> to a plain string instead.
         /// </summary>
         /// <param name="s">The string to convert.</param>
         /// <returns>A SecureString that can be used in GpgApi.</returns>

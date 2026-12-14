@@ -88,7 +88,7 @@ To run one of these classes with a client's options and get exceptions on failur
 
 ## Passphrases
 
-On GnuPG 2.1 and later, GnuPG.Net turns on `--pinentry-mode loopback`. Passphrases then come from your code through `PassphraseProvider` (a `string`) or `AskPassphrase` (a `SecureString`), and no pinentry dialog appears. Loopback mode is allowed by default from GnuPG 2.2. On 2.1, add `allow-loopback-pinentry` to `gpg-agent.conf`.
+On GnuPG 2.1 and later, GnuPG.Net turns on `--pinentry-mode loopback`. Passphrases then come from your code through `PassphraseProvider` (a `string`), and no pinentry dialog appears. Loopback mode is allowed by default from GnuPG 2.2. On 2.1, add `allow-loopback-pinentry` to `gpg-agent.conf`.
 
 gpg-agent caches passphrases. To make every call ask again, add `--no-symkey-cache` or configure the agent's cache TTL. You can pass extra flags like these with `GpgOptions.ExtraArguments`.
 
@@ -105,6 +105,7 @@ The namespace is still `GpgApi`, so most code compiles unchanged. The difference
 - **The static `GpgInterface.ExePath` / `HomeDir` still work** as defaults. Set `Options` on each instance when you need different settings side by side.
 - **When `ExePath` isn't set, gpg is located automatically** instead of throwing.
 - **`GpgConvert.ToDays(DateTime.MinValue)` now returns `0`** ("never expires").
+- **Prefer `PassphraseProvider` (a `string`) over `AskPassphrase` (a `SecureString`).** `AskPassphrase` still works, but `PassphraseProvider` wins when both are set.
 
 See [CHANGELOG.md](CHANGELOG.md) for the full list, including bugs that were fixed for GnuPG 2.x.
 
