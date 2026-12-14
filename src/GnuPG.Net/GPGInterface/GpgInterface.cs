@@ -123,8 +123,7 @@ namespace GpgApi
 
         // ----------------------------------------------------------------------------------------
 
-        // internal AND protected
-        internal void EmitEvent(GpgInterfaceResult result)
+        private protected void EmitEvent(GpgInterfaceResult result)
         {
             Log(result.Status.ToString());
 
@@ -137,8 +136,7 @@ namespace GpgApi
                 SynchronizationContext.Send(delegate { GpgInterfaceEvent(this, result); }, null);
         }
 
-        // internal AND protected
-        internal SecureString InternalAskPassphrase(String userid, Boolean isnewpassphrase = false, Boolean issymmetric = false)
+        private protected SecureString InternalAskPassphrase(String userid, Boolean isnewpassphrase = false, Boolean issymmetric = false)
         {
             AskPassphraseInfo info = new AskPassphraseInfo(userid, isnewpassphrase, issymmetric, issymmetric ? 1 : PassphraseMaxTries - _tries);
 
@@ -451,8 +449,7 @@ namespace GpgApi
             CleanUp();
         }
 
-        // internal AND protected
-        internal void Log(String str, Boolean error = false)
+        private protected void Log(String str, Boolean error = false)
         {
             try
             {
@@ -467,20 +464,17 @@ namespace GpgApi
             }
         }
 
-        // internal AND protected
-        internal void ResetTries()
+        private protected void ResetTries()
         {
             _tries = 0;
         }
 
-        // internal AND protected
-        internal Boolean IsMaxTries()
+        private protected Boolean IsMaxTries()
         {
             return _tries >= PassphraseMaxTries;
         }
 
-        // internal AND protected
-        internal static Boolean GNUCheck(ref String line)
+        private protected static Boolean GNUCheck(ref String line)
         {
             if (line != null && line.StartsWith("[GNUPG:] ", StringComparison.Ordinal))
             {
@@ -491,8 +485,7 @@ namespace GpgApi
             return false;
         }
 
-        // internal AND protected
-        internal static GpgKeyword GetKeyword(ref String line)
+        private protected static GpgKeyword GetKeyword(ref String line)
         {
             String name = line;
 
@@ -512,33 +505,28 @@ namespace GpgApi
 
         // ----------------------------------------------------------------------------------------
 
-        // internal AND protected
-        internal virtual String Arguments()
+        private protected virtual String Arguments()
         {
             return null;
         }
 
-        // internal AND protected
-        internal virtual GpgInterfaceResult BeforeStartProcess()
+        private protected virtual GpgInterfaceResult BeforeStartProcess()
         {
             return GpgInterfaceResult.Success;
         }
 
-        // internal AND protected
-        internal virtual GpgInterfaceResult ProcessLine(String line)
+        private protected virtual GpgInterfaceResult ProcessLine(String line)
         {
             return GpgInterfaceResult.Success;
         }
 
-        // internal AND protected
-        internal void WriteLine(Object str)
+        private protected void WriteLine(Object str)
         {
             if (_process != null)
                 _process.StandardInput.WriteLine(str);
         }
 
-        // internal AND protected
-        internal void WritePassword(SecureString password)
+        private protected void WritePassword(SecureString password)
         {
             if (_process == null)
                 return;
@@ -620,8 +608,7 @@ namespace GpgApi
             return process;
         }
 
-        // internal AND protected
-        internal static String EncodeString(String str)
+        private protected static String EncodeString(String str)
         {
             return Encoding.Default.GetString(Encoding.UTF8.GetBytes(str));
         }

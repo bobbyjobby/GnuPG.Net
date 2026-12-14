@@ -65,14 +65,12 @@ namespace GpgApi
         private Boolean _alreadyAsked1 = false;
         private Boolean _alreadyAsked2 = false;
 
-        // internal AND protected
-        internal override String Arguments()
+        private protected override String Arguments()
         {
             return "--edit-key " + KeyId + " addphoto save";
         }
 
-        // internal AND protected
-        internal override GpgInterfaceResult BeforeStartProcess()
+        private protected override GpgInterfaceResult BeforeStartProcess()
         {
             if (!File.Exists(PhotoPath))
                 return new GpgInterfaceResult(GpgInterfaceStatus.Error, GpgInterfaceMessage.FileNotFound);
@@ -83,8 +81,7 @@ namespace GpgApi
             return GpgInterfaceResult.Success;
         }
 
-        // internal AND protected
-        internal override GpgInterfaceResult ProcessLine(String line)
+        private protected override GpgInterfaceResult ProcessLine(String line)
         {
             if (!GNUCheck(ref line))
                 return GpgInterfaceResult.Success;

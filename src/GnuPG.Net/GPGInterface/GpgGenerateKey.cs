@@ -76,15 +76,13 @@ namespace GpgApi
             FingerPrint = null;
         }
 
-        // internal AND protected
-        internal override String Arguments()
+        private protected override String Arguments()
         {
             // GnuPG 2.1+ "--gen-key" no longer prompts for algorithm/size; "--full-gen-key" does.
             return (IsModernGpg ? "--full-gen-key" : "--gen-key") + " --allow-freeform-uid";
         }
 
-        // internal AND protected
-        internal override GpgInterfaceResult BeforeStartProcess()
+        private protected override GpgInterfaceResult BeforeStartProcess()
         {
             Int32 minsize = 1024;
             Int32 maxsize = 4096;
@@ -110,8 +108,7 @@ namespace GpgApi
             return GpgInterfaceResult.Success;
         }
 
-        // internal AND protected
-        internal override GpgInterfaceResult ProcessLine(String line)
+        private protected override GpgInterfaceResult ProcessLine(String line)
         {
             if (!GNUCheck(ref line))
                 return GpgInterfaceResult.Success;

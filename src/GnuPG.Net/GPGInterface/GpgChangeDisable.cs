@@ -45,8 +45,7 @@ namespace GpgApi
             Disable = disable;
         }
 
-        // internal AND protected
-        internal override String Arguments()
+        private protected override String Arguments()
         {
             return "--edit-key " + KeyId + (Disable ? " disable" : " enable") + " save";
         }

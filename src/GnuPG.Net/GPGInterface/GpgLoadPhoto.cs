@@ -56,16 +56,14 @@ namespace GpgApi
             Photo = null;
         }
 
-        // internal AND protected
-        internal override String Arguments()
+        private protected override String Arguments()
         {
             // The "viewer" just prints the path of the (kept) temporary file, which we then read.
             String output = Utils.IsWindows ? "\"cmd /C echo %I\"" : "\"echo %I\"";
             return "--photo-viewer " + output + " --edit-key " + KeyId + " uid " + Index + " showphoto quit";
         }
 
-        // internal AND protected
-        internal override GpgInterfaceResult ProcessLine(String line)
+        private protected override GpgInterfaceResult ProcessLine(String line)
         {
             if (String.IsNullOrEmpty(line) || GNUCheck(ref line))
                 return GpgInterfaceResult.Success;
