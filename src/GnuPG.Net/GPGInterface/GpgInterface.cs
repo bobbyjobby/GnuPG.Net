@@ -641,59 +641,58 @@ namespace GpgApi
 
         private void ReadOutput()
         {
-            Boolean isempty = false;
+            ReadLines(_process.StandardOutput.BaseStream, Enqueue);
+        }
+
+        /// <summary>
+        /// Reads <paramref name="input"/> until end of stream, passing each line (with its trailing
+        /// newline) to <paramref name="onLine"/>. Returns as soon as <see cref="Stream.Read(Byte[], Int32, Int32)"/>
+        /// returns 0: that is end of stream, which is final, so there is nothing to wait for.
+        /// </summary>
+        internal static void ReadLines(Stream input, Action<MemoryStream> onLine)
+        {
             MemoryStream stream = new MemoryStream();
             Byte[] bytes = new Byte[1024];
             Byte last = 0;
-            Stream stdout = _process.StandardOutput.BaseStream;
 
-            while (!_processExited || !isempty)
+            while (true)
             {
-                Int32 count = stdout.Read(bytes, 0, bytes.Length);
-                if (count > 0)
+                Int32 count = input.Read(bytes, 0, bytes.Length);
+                if (count == 0)
+                    break;
+
+                for (Int32 i = 0; i < count; ++i)
                 {
-                    for (Int32 i = 0; i < count; ++i)
+                    Byte b = bytes[i];
+
+                    if (b == 10)
+                        stream.WriteByte(b);
+
+                    if (b == 10 || last == 13)
                     {
-                        isempty = false;
-
-                        Byte b = bytes[i];
-
-                        if (b == 10)
-                            stream.WriteByte(b);
-
-                        if (b == 10 || last == 13)
-                        {
-                            Enqueue(stream);
-                            stream.Position = 0;
-                            stream.SetLength(0);
-                        }
-
-                        if (b != 10)
-                            stream.WriteByte(b);
-
-                        last = b;
-                    }
-                }
-                else
-                {
-                    isempty = true;
-
-                    if (last == 10)
-                    {
-                        Enqueue(stream);
+                        onLine(stream);
                         stream.Position = 0;
                         stream.SetLength(0);
-                        last = 0;
                     }
 
-                    // End of stream: gpg closed stdout.
-                    if (count == 0 && _process.HasExited)
-                        break;
+                    if (b != 10)
+                        stream.WriteByte(b);
+
+                    last = b;
                 }
             }
 
+            // Keep the previous end-of-output behaviour: an empty line after a final newline,
+            // then whatever partial line is left.
+            if (last == 10)
+            {
+                onLine(stream);
+                stream.Position = 0;
+                stream.SetLength(0);
+            }
+
             if (stream.Length > 0)
-                Enqueue(stream);
+                onLine(stream);
         }
 
         private void Enqueue(MemoryStream stream)
