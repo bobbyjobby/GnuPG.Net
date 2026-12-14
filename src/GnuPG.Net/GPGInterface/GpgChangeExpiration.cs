@@ -47,14 +47,12 @@ namespace GpgApi
             ExpirationDate = expirationDate;
         }
 
-        // internal AND protected
-        internal override String Arguments()
+        private protected override String Arguments()
         {
             return "--edit-key " + KeyId + " expire save";
         }
 
-        // internal AND protected
-        internal override GpgInterfaceResult ProcessLine(String line)
+        private protected override GpgInterfaceResult ProcessLine(String line)
         {
             if (!GNUCheck(ref line))
                 return GpgInterfaceResult.Success;

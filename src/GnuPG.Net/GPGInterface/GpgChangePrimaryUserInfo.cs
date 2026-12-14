@@ -46,14 +46,12 @@ namespace GpgApi
             Index = index;
         }
 
-        // internal AND protected
-        internal override String Arguments()
+        private protected override String Arguments()
         {
             return "--edit-key " + KeyId + " uid " + Index + " primary save";
         }
 
-        // internal AND protected
-        internal override GpgInterfaceResult ProcessLine(String line)
+        private protected override GpgInterfaceResult ProcessLine(String line)
         {
             if (!GNUCheck(ref line))
                 return GpgInterfaceResult.Success;

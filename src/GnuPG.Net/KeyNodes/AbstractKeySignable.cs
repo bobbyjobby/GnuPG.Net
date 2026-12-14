@@ -26,8 +26,7 @@ namespace GpgApi
     {
         public IList<KeySignature> Signatures { get; private set; }
 
-        // internal AND protected
-        internal AbstractKeySignable()
+        private protected AbstractKeySignable()
         {
             Signatures = new List<KeySignature>();
         }

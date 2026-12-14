@@ -60,8 +60,7 @@ namespace GpgApi
         private AbstractKeySignable _lastKeyNode = null;
         private List<KeyId> _filters = null;
 
-        // internal AND protected
-        internal override String Arguments()
+        private protected override String Arguments()
         {
             String arguments = "--status-fd=2 --fixed-list-mode --with-colons --with-fingerprint --list-sigs";
 
@@ -71,8 +70,7 @@ namespace GpgApi
             return arguments;
         }
 
-        // internal AND protected
-        internal override GpgInterfaceResult ProcessLine(String line)
+        private protected override GpgInterfaceResult ProcessLine(String line)
         {
             String[] parts = line.Split(':');
 

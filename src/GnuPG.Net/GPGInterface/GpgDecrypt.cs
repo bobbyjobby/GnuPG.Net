@@ -88,8 +88,7 @@ namespace GpgApi
         private Boolean _isSymmetric = false;
         private Boolean _googPassphrase = false;
 
-        // internal AND protected
-        internal override String Arguments()
+        private protected override String Arguments()
         {
             String args = "";
             args += "--output " + Utils.EscapePath(DecryptedFileName);
@@ -98,8 +97,7 @@ namespace GpgApi
             return args;
         }
 
-        // internal AND protected
-        internal override GpgInterfaceResult BeforeStartProcess()
+        private protected override GpgInterfaceResult BeforeStartProcess()
         {
             if (!File.Exists(EncryptedFileName))
                 return new GpgInterfaceResult(GpgInterfaceStatus.Error, GpgInterfaceMessage.FileNotFound);
@@ -110,8 +108,7 @@ namespace GpgApi
             return GpgInterfaceResult.Success;
         }
 
-        // internal AND protected
-        internal override GpgInterfaceResult ProcessLine(String line)
+        private protected override GpgInterfaceResult ProcessLine(String line)
         {
             if (!GNUCheck(ref line))
                 return GpgInterfaceResult.Success;

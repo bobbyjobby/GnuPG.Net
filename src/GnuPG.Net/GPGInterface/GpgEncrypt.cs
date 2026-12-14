@@ -74,8 +74,7 @@ namespace GpgApi
 
         private Boolean _isSymmetric = false;
 
-        // internal AND protected
-        internal override String Arguments()
+        private protected override String Arguments()
         {
             String args = "";
 
@@ -117,8 +116,7 @@ namespace GpgApi
             return args;
         }
 
-        // internal AND protected
-        internal override GpgInterfaceResult BeforeStartProcess()
+        private protected override GpgInterfaceResult BeforeStartProcess()
         {
             if (!File.Exists(FileName))
                 return new GpgInterfaceResult(GpgInterfaceStatus.Error, GpgInterfaceMessage.FileNotFound, FileName);
@@ -129,8 +127,7 @@ namespace GpgApi
             return GpgInterfaceResult.Success;
         }
 
-        // internal AND protected
-        internal override GpgInterfaceResult ProcessLine(String line)
+        private protected override GpgInterfaceResult ProcessLine(String line)
         {
             if (!GNUCheck(ref line))
                 return GpgInterfaceResult.Success;

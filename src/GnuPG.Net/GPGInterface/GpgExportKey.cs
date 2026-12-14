@@ -58,15 +58,13 @@ namespace GpgApi
 
         private StringBuilder exported_key = new StringBuilder();
 
-        // internal AND protected
-        internal override String Arguments()
+        private protected override String Arguments()
         {
             String export = PrivateKey ? "--export-secret-keys " : "--export ";
             return "--armor " + export + KeyId;
         }
 
-        // internal AND protected
-        internal override GpgInterfaceResult ProcessLine(String line)
+        private protected override GpgInterfaceResult ProcessLine(String line)
         {
             // Status lines share stdout with the armored key; keep them out of the export.
             if (GNUCheck(ref line))
