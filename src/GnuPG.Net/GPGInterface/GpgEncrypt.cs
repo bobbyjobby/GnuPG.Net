@@ -160,7 +160,7 @@ namespace GpgApi
                 {
                     if (String.Equals(line, "passphrase.enter", StringComparison.Ordinal))
                     {
-                        SecureString password = InternalAskPassphrase(SignatureKeyId, _isSymmetric, _isSymmetric);
+                        Char[] password = InternalAskPassphrase(SignatureKeyId, _isSymmetric, _isSymmetric);
                         if (IsNullOrEmpty(password))
                             return GpgInterfaceResult.UserAbort;
                         WritePassword(password);

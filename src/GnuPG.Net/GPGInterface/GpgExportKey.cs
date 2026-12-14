@@ -74,7 +74,7 @@ namespace GpgApi
                 // GnuPG 2.1+ asks for the passphrase before exporting a secret key.
                 if (GetKeyword(ref line) == GpgKeyword.GET_HIDDEN && String.Equals(line, "passphrase.enter", StringComparison.Ordinal))
                 {
-                    System.Security.SecureString password = InternalAskPassphrase(KeyId);
+                    Char[] password = InternalAskPassphrase(KeyId);
                     if (IsNullOrEmpty(password))
                         return GpgInterfaceResult.UserAbort;
                     WritePassword(password);

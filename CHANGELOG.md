@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **`PassphraseProvider` (a plain `string`) is now the primary way to supply passphrases** and wins when both callbacks are set. `AskPassphrase` (`SecureString`) is kept only for GpgApi 1.x compatibility. The passphrase is written to gpg's stdin as text anyway, so `SecureString` gave little protection ([#17](https://github.com/bobbyjobby/GnuPG.Net/issues/17)).
+- `AskPassphrase` no longer requires the returned `SecureString` to be read-only.
+- Removed the internal `SecureStringToCharArrayMarshaler` and its obsolete constrained-execution-region calls, so `SYSLIB0004` is no longer suppressed. The passphrase buffer is cleared after it is written to gpg.
+
 ## 2.0.0-preview.1
 
 First release of GnuPG.Net, forked from GpgApi 1.5.0 (Jimmy Gilles, 2013) by way of a netstandard2.0 port.

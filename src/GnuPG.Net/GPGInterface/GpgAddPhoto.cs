@@ -95,7 +95,7 @@ namespace GpgApi
                 {
                     if (String.Equals(line, "passphrase.enter", StringComparison.Ordinal))
                     {
-                        SecureString password = InternalAskPassphrase(KeyId);
+                        Char[] password = InternalAskPassphrase(KeyId);
                         if (IsNullOrEmpty(password))
                             return GpgInterfaceResult.UserAbort;
                         WritePassword(password);

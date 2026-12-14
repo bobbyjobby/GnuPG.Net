@@ -212,6 +212,39 @@ namespace GnuPG.Net.Tests
         }
 
         [TestMethod]
+        public async Task Decrypt_WithLegacySecureStringCallback_StillWorks()
+        {
+            string plain = _home.NewFile("legacy-" + Guid.NewGuid().ToString("N") + ".txt", "legacy SecureString path");
+            string encrypted = plain + ".gpg";
+            string decrypted = plain + ".out";
+            await Client.EncryptFileSymmetricAsync(plain, encrypted, "legacy-passphrase");
+
+            var options = _home.Options.Clone();
+            options.ExtraArguments += " --no-symkey-cache";
+
+            bool asked = false;
+            var op = new GpgDecrypt(encrypted, decrypted)
+            {
+                Options = options,
+                AskPassphrase = _ =>
+                {
+                    asked = true;
+                    var ss = new System.Security.SecureString();
+                    foreach (char c in "legacy-passphrase")
+                        ss.AppendChar(c);
+                    ss.MakeReadOnly();
+                    return ss;
+                },
+            };
+
+            GpgInterfaceResult result = await op.RunAsync();
+
+            Assert.AreEqual(GpgInterfaceStatus.Success, result.Status, result.Message.ToString());
+            Assert.IsTrue(asked);
+            CollectionAssert.AreEqual(File.ReadAllBytes(plain), File.ReadAllBytes(decrypted));
+        }
+
+        [TestMethod]
         public async Task MissingExecutable_GivesHelpfulError()
         {
             var client = new GpgClient(new GpgOptions { ExePath = Path.Combine(Path.GetTempPath(), "definitely-not-gpg") });
