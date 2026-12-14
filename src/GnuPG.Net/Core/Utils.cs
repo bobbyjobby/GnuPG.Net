@@ -2,7 +2,7 @@
 /*
     Copyright (c) 2011 Jimmy Gilles <jimmygilles@gmail.com>
     Modified by GnuPG.Net contributors, 2026: safe escaping of file paths passed to gpg (EscapePath),
-    cross-platform process-tree kill instead of taskkill.exe, JPEG detection without System.Drawing.
+    cross-platform process-tree kill instead of taskkill.exe, JPEG detection without System.Drawing, ConvertTimestamp returns UTC.
  
     This file is part of GpgApi.
 
@@ -171,21 +171,14 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Method for converting a UNIX timestamp to a regular
-        /// System.DateTime value (and also to the current local time)
+        /// Converts a UNIX timestamp to a UTC <see cref="System.DateTime"/>.
         /// </summary>
-        /// <param name="timestamp">value to be converted</param>
-        /// <returns>converted DateTime in string format</returns>
+        /// <param name="timestamp">Seconds since 1970-01-01T00:00:00Z.</param>
+        /// <returns>The timestamp as a DateTime with <see cref="DateTimeKind.Utc"/>.</returns>
         public static DateTime ConvertTimestamp(Double timestamp)
         {
-            //create a new DateTime value based on the Unix Epoch
-            DateTime converted = new DateTime(1970, 1, 1, 0, 0, 0, 0);
-            
-            //add the timestamp to the value
-            DateTime newDateTime = converted.AddSeconds(timestamp);
-
-            //return the value in string format
-            return newDateTime.ToLocalTime();
+            // gpg timestamps are seconds since the Unix epoch. Return UTC, like GpgConvert.ToDate and GpgDateTime.
+            return new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(timestamp);
         }
 
         /// <summary>
