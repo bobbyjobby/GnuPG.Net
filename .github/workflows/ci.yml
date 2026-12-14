@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:   # release.yml runs the full matrix before publishing
 
 permissions:
   contents: read
@@ -21,11 +22,11 @@ jobs:
       DOTNET_NOLOGO: true
       CI: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: 8.0.x
 
@@ -77,9 +78,17 @@ jobs:
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release
       # On Windows this also runs the net48 target, proving .NET Framework compatibility.
-      - run: dotnet test --no-build -c Release --logger "trx" --results-directory TestResults
+      - run: dotnet test --no-build -c Release --logger "trx" --results-directory TestResults --collect:"XPlat Code Coverage"
 
-      - uses: actions/upload-artifact@v4
+      # coverlet writes one Cobertura file per test run; merge them into a summary on the run page.
+      - name: Coverage summary
+        if: always() && runner.os == 'Linux'
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool --version 5.6.3
+          reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:TestResults/coverage -reporttypes:"MarkdownSummaryGithub;Cobertura"
+          cat TestResults/coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: test-results-${{ matrix.os }}
@@ -94,9 +103,9 @@ jobs:
       matrix:
         distro: [jammy, bookworm, noble, alpine]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - run: ./docker/run-tests.sh ${{ matrix.distro }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: test-results-docker-${{ matrix.distro }}
@@ -106,14 +115,14 @@ jobs:
     needs: [build-test, docker]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: 8.0.x
       - run: dotnet pack src/GnuPG.Net -c Release -o artifacts
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: nupkg
           path: artifacts

@@ -4,39 +4,63 @@ on:
   push:
     tags: ['v*']
 
+# Nothing gets write access by default; each job asks only for what it needs.
 permissions:
-  contents: write
-  id-token: write   # NuGet Trusted Publishing (OIDC)
+  contents: read
 
 jobs:
+  # The same matrix as CI (Linux, macOS, Windows incl. net48, and the Docker distros), so a tag is
+  # never published on the strength of Ubuntu alone.
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   publish:
+    needs: ci
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # NuGet Trusted Publishing (OIDC)
     env:
       CI: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: 8.0.x
-      - run: sudo apt-get update && sudo apt-get install -y gnupg
-      - run: dotnet test -c Release
 
       - name: Pack (version from tag)
         run: dotnet pack src/GnuPG.Net -c Release -o artifacts -p:Version=${GITHUB_REF_NAME#v}
 
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-nupkg
+          path: artifacts
+
       - name: NuGet login (Trusted Publishing)
         id: nuget-login
-        uses: NuGet/login@v1
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         with:
           user: bobbyjobby
 
       - name: Push to NuGet
         run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
+  # Only this job can write to the repository, and it runs no build or test code.
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-nupkg
+          path: artifacts
+
       - name: GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           files: artifacts/*
           generate_release_notes: true
