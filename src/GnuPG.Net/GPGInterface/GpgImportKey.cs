@@ -22,6 +22,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 
 namespace GpgApi
 {
@@ -29,6 +30,7 @@ namespace GpgApi
     /// Imports a key from either a file or from a keyserver.
     /// If a filename is specified then the key will be imported from that file;
     /// otherwise it is imported from the keyserver (the keyid must be specified in that case).
+    /// gpg accepts a single <c>--keyserver</c>, so only the first entry of <see cref="Servers"/> is used.
     /// </summary>
     /// <remarks>
     /// Here is the list of <see cref="GpgApi.GpgInterfaceMessage"/> used by this class.
@@ -48,9 +50,13 @@ namespace GpgApi
         /// <summary>
         /// Initializes a new instance of the <see cref="GpgApi.GpgImportKey"/> class.
         /// </summary>
-        /// <param name="keyId"></param>
-        /// <param name="servers"></param>
+        /// <param name="keyId">The key to receive.</param>
+        /// <param name="servers">
+        /// The keyservers to use. gpg takes a single <c>--keyserver</c>, so only the first one is passed;
+        /// to fall back to another server, run a new <see cref="GpgImportKey"/> with that server.
+        /// </param>
         /// <exception cref="System.ArgumentNullException"/>
+        /// <exception cref="System.ArgumentException"><paramref name="servers"/> is empty, contains null or a relative URI.</exception>
         public GpgImportKey(KeyId keyId, IEnumerable<Uri> servers)
         {
             if (keyId == null)
@@ -59,9 +65,19 @@ namespace GpgApi
             if (servers == null)
                 throw new ArgumentNullException("servers");
 
+            List<Uri> list = new List<Uri>(servers);
+            if (list.Count == 0)
+                throw new ArgumentException("At least one keyserver must be specified.", "servers");
+
+            foreach (Uri server in list)
+            {
+                if (server == null || !server.IsAbsoluteUri)
+                    throw new ArgumentException("Keyservers must be absolute URIs.", "servers");
+            }
+
             FileName = null;
             KeyId = keyId;
-            Servers = servers;
+            Servers = list.AsReadOnly();
             FingerPrint = null;
             Import = Import.None;
         }
@@ -88,13 +104,15 @@ namespace GpgApi
             if (FileName != null)
                 return "--import " + Utils.EscapePath(FileName);
 
-            return "--keyserver " + String.Join(",", Servers) + " --recv-keys " + KeyId;
+            Uri server = Servers.First();
+            return "--keyserver " + Utils.EscapePath(server.AbsoluteUri) + " --recv-keys " + KeyId;
         }
 
         // internal AND protected
         internal override GpgInterfaceResult BeforeStartProcess()
         {
-            if (!File.Exists(FileName))
+            // Keyserver mode has no file to check.
+            if (FileName != null && !File.Exists(FileName))
                 return new GpgInterfaceResult(GpgInterfaceStatus.Error, GpgInterfaceMessage.FileNotFound, FileName);
 
             return GpgInterfaceResult.Success;
