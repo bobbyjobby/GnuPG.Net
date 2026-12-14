@@ -420,8 +420,6 @@ namespace GpgApi
                 _exitedEventWait.Dispose();
                 _exitedEventWait = null;
             }
-
-            GC.SuppressFinalize(this);
         }
 
         private void KillProcess()
@@ -441,14 +439,6 @@ namespace GpgApi
 
             _process.Dispose();
             _process = null;
-        }
-
-        /// <summary>
-        /// Destructor
-        /// </summary>
-        ~GpgInterface()
-        {
-            CleanUp();
         }
 
         // internal AND protected

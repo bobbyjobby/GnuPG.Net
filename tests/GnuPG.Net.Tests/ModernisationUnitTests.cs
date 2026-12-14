@@ -28,6 +28,24 @@ namespace GnuPG.Net.Tests
     [TestClass]
     public class ModernisationUnitTests
     {
+        [TestMethod]
+        public void GpgInterface_Types_HaveNoFinalizer()
+        {
+            // Issue #14: finalizers must not touch managed objects (Process, wait handles);
+            // Execute already cleans up in its finally block.
+            foreach (Type type in typeof(GpgInterface).Assembly.GetTypes())
+            {
+                if (!typeof(GpgInterface).IsAssignableFrom(type))
+                    continue;
+
+                System.Reflection.MethodInfo finalizer = type.GetMethod(
+                    "Finalize",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly);
+
+                Assert.IsNull(finalizer, type.FullName + " declares a finalizer.");
+            }
+        }
+
         [DataTestMethod]
         [DataRow("gpg (GnuPG) 2.4.5", "2.4.5")]
         [DataRow("gpg (GnuPG) 2.2.27", "2.2.27")]
