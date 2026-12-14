@@ -1,4 +1,4 @@
-#region License
+﻿#region License
 /*
     Copyright (c) 2026 GnuPG.Net contributors.
 
@@ -208,7 +208,11 @@ namespace GnuPG.Net.Tests
             options.ExtraArguments += " --no-symkey-cache";
             var client = new GpgClient(options);
 
-            await Assert.ThrowsExceptionAsync<GpgOperationException>(() => client.DecryptFileAsync(encrypted, plain + ".out", "wrong-passphrase"));
+            var ex = await Assert.ThrowsExceptionAsync<GpgOperationException>(() => client.DecryptFileAsync(encrypted, plain + ".out", "wrong-passphrase"));
+
+            // gpg's own explanation reaches the caller, not just the enum.
+            Assert.IsTrue(ex.Result.ErrorOutput.Count > 0, "Expected gpg's stderr in the result.");
+            StringAssert.Contains(ex.Message, "gpg:");
         }
 
         [TestMethod]
