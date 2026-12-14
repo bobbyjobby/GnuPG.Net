@@ -23,46 +23,21 @@ using System.Runtime.Serialization;
 
 namespace GpgApi
 {
-    /// <summary>
-    /// The exception is thrown when a new instance of <see cref="GpgApi.Name"/> is initialized with an invalid name.
-    /// </summary>
-    /// <remarks>
-    /// To avoid this exception you can determine whether the name you want to use is valid with the static method <see cref="GpgApi.Name.IsValid"/>.
-    /// </remarks>
+    /// <summary>Thrown when a <see cref="GpgApi.Name"/> is created from an invalid name.</summary>
+    /// <remarks>Check the name first with <see cref="GpgApi.Name.IsValid"/>.</remarks>
     [Serializable]
     public class InvalidNameException : GpgApiException
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.InvalidNameException"/> class.
-        /// </summary>
-        public InvalidNameException()
-        {
-        }
+        /// <summary>Initializes a new instance with a default message.</summary>
+        public InvalidNameException() { }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.InvalidNameException"/> class with a specified error message.
-        /// </summary>
-        /// <param name="message">The error message that explains the reason for this exception.</param>
-        public InvalidNameException(String message) : base(message)
-        {
-        }
+        /// <summary>Initializes a new instance with the specified error message.</summary>
+        public InvalidNameException(String message) : base(message) { }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.InvalidNameException"/> class with serialized data.
-        /// </summary>
-        /// <param name="info">The object that holds the serialized object data. </param>
-        /// <param name="context">An object that describes the source or destination of the serialized data.</param>
-        protected InvalidNameException(SerializationInfo info, StreamingContext context) : base(info, context)
-        {
-        }
+        /// <summary>Initializes a new instance with the specified error message and inner exception.</summary>
+        public InvalidNameException(String message, Exception innerException) : base(message, innerException) { }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.InvalidNameException"/> class with a specified error message and the exception that is the cause of this exception.
-        /// </summary>
-        /// <param name="message">The error message that explains the reason for this exception.</param>
-        /// <param name="innerException">The exception that is the cause of the current exception, or a null reference (Nothing in Visual Basic) if no inner exception is specified.</param>
-        public InvalidNameException(String message, Exception innerException) : base(message, innerException)
-        {
-        }
+        /// <summary>Initializes a new instance from serialized data (kept for GpgApi 1.x compatibility).</summary>
+        protected InvalidNameException(SerializationInfo info, StreamingContext context) : base(info, context) { }
     }
 }

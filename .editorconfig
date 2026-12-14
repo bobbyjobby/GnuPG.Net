@@ -9,3 +9,25 @@ trim_trailing_whitespace = true
 
 [*.{csproj,props,targets,yml,yaml,json}]
 indent_size = 2
+
+# Code analysis baseline for the library (issue 21).
+# GnuPG.Net.csproj turns on AnalysisLevel=latest-recommended. These rules fired on the
+# legacy GpgApi code when it was turned on; they are lowered to suggestions so the build
+# stays clean while other work lands. Remove a line once its warnings are fixed.
+[src/GnuPG.Net/**.cs]
+dotnet_diagnostic.CA1001.severity = suggestion # GpgInterface owns wait handles but isn't IDisposable
+dotnet_diagnostic.CA1305.severity = suggestion # culture-sensitive ToString/Parse
+dotnet_diagnostic.CA1309.severity = suggestion # use ordinal string comparison
+dotnet_diagnostic.CA1507.severity = suggestion # use nameof
+dotnet_diagnostic.CA1510.severity = suggestion # use ArgumentNullException.ThrowIfNull
+dotnet_diagnostic.CA1711.severity = suggestion # GpgInterfaceEventHandler name (public API)
+dotnet_diagnostic.CA1720.severity = suggestion # GpgSign.Signed name (public API)
+dotnet_diagnostic.CA1805.severity = suggestion # explicit default field initializers
+dotnet_diagnostic.CA1806.severity = suggestion # unused new FileInfo in Utils.IsValidPath
+dotnet_diagnostic.CA1816.severity = suggestion # GC.SuppressFinalize outside Dispose
+dotnet_diagnostic.CA1822.severity = suggestion # members that could be static
+dotnet_diagnostic.CA1847.severity = suggestion # string.Contains(char)
+dotnet_diagnostic.CA1861.severity = suggestion # constant arrays as arguments
+dotnet_diagnostic.CA1865.severity = suggestion # char overloads of StartsWith/EndsWith
+dotnet_diagnostic.CA1870.severity = suggestion # cached SearchValues
+dotnet_diagnostic.CA2249.severity = suggestion # Contains instead of IndexOf

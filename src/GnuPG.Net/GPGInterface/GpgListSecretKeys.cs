@@ -22,7 +22,6 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Globalization;
 
 namespace GpgApi
 {
@@ -41,6 +40,7 @@ namespace GpgApi
         public GpgListSecretKeys(IEnumerable<KeyId> filters)
         {
             Keys = new List<Key>();
+            _parser = new KeyListingParser(Keys, KeyType.Secret);
 
             if (filters == null)
             {
@@ -55,8 +55,8 @@ namespace GpgApi
             Filters = _filters.AsReadOnly();
         }
 
-        private Key _last = null;
         private List<KeyId> _filters = null;
+        private readonly KeyListingParser _parser;
 
         // internal AND protected
         internal override String Arguments()
@@ -72,43 +72,7 @@ namespace GpgApi
         // internal AND protected
         internal override GpgInterfaceResult ProcessLine(String line)
         {
-            String[] parts = line.Split(':');
-
-            switch (parts[0])
-            {
-                case "sec":
-                {
-                    Key key = new Key
-                    {
-                        Trust = GpgConvert.ToTrust(parts[1]),
-                        Size = Convert.ToUInt32(parts[2], CultureInfo.InvariantCulture),
-                        Algorithm = GpgConvert.ToKeyAlgorithm(parts[3]),
-                        Id = new KeyId(parts[4]),
-                        CreationDate = GpgConvert.ToDate(parts[5]),
-                        ExpirationDate = new GpgDateTime(parts[6]),
-                        Type = KeyType.Secret
-                    };
-
-                    Keys.Add(key);
-                    _last = key;
-                    break;
-                }
-
-                case "fpr":
-                {
-                    // GnuPG 2.x also emits an "fpr" record after each subkey; only the first belongs to the primary key.
-                    if (_last != null && _last.FingerPrint == null)
-                        _last.FingerPrint = new FingerPrint(parts[9]);
-                    break;
-                }
-
-                case "uid":
-                {
-                    _last.UserInfos.Add(new KeyUserInfo(Utils.UnescapeGpgString(parts[9])));
-                    break;
-                }
-            }
-
+            _parser.ProcessLine(line);
             return GpgInterfaceResult.Success;
         }
     }
