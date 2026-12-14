@@ -59,6 +59,7 @@ namespace GpgApi
         /// <param name="size"></param>
         /// <param name="expirationDate"></param>
         /// <exception cref="System.ArgumentNullException"/>
+        /// <exception cref="System.ArgumentOutOfRangeException">The expiration date is today or in the past.</exception>
         public GpgGenerateKey(Name name, Email email, String comment, KeyAlgorithm algorithm, UInt32 size, DateTime expirationDate)
         {
             if (name == null)
@@ -66,6 +67,8 @@ namespace GpgApi
 
             if (email == null)
                 throw new ArgumentNullException("email");
+
+            GpgConvert.ValidateExpirationDate(expirationDate, "expirationDate");
 
             Name = name;
             Email = email;

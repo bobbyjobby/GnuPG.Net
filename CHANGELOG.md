@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Expiration dates passed to `GpgGenerateKey`, `GpgChangeExpiration` and `GpgClient` that are today or in the past now throw `ArgumentOutOfRangeException` before gpg starts. Previously a past date sent a negative day count to gpg, and today's date sent `0`, which gpg treats as "never expires". `GpgConvert.ToDays` now counts days against UTC today for UTC dates and local today for local dates.
+
+### Changed / breaking
+- `GpgVerifySignature.SignatureDateTime`, `GpgDecrypt.SignatureDateTime` and `GpgDecrypt.EncryptionDateTime` are now UTC (`DateTimeKind.Utc`) instead of local time, matching `Key.CreationDate` and `Key.ExpirationDate`. Call `.ToLocalTime()` if you need local time.
+
 ## 2.0.0-preview.1
 
 First release of GnuPG.Net, forked from GpgApi 1.5.0 (Jimmy Gilles, 2013) by way of a netstandard2.0 port.

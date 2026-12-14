@@ -1,4 +1,4 @@
-#region License
+﻿#region License
 /*
     Copyright (c) 2026 GnuPG.Net contributors.
 
@@ -63,6 +63,59 @@ namespace GnuPG.Net.Tests
             Assert.AreEqual(0, GpgConvert.ToDays(DateTime.MinValue));
             Assert.AreEqual(0, GpgConvert.ToDays(DateTime.MaxValue));
             Assert.AreEqual(10, GpgConvert.ToDays(DateTime.Today.AddDays(10)));
+        }
+
+        [TestMethod]
+        public void ToDays_UtcDateComparesAgainstUtcToday()
+        {
+            DateTime now = new DateTime(2026, 12, 14, 23, 30, 0, DateTimeKind.Utc);
+            Assert.AreEqual(1, GpgConvert.ToDays(new DateTime(2026, 12, 15, 0, 0, 0, DateTimeKind.Utc), now));
+            Assert.AreEqual(10, GpgConvert.ToDays(new DateTime(2026, 12, 24, 18, 0, 0, DateTimeKind.Utc), now));
+        }
+
+        [TestMethod]
+        public void ToDays_LocalDateComparesAgainstLocalToday()
+        {
+            DateTime now = DateTime.UtcNow;
+            DateTime localToday = now.ToLocalTime().Date;
+            Assert.AreEqual(10, GpgConvert.ToDays(localToday.AddDays(10), now));
+            Assert.AreEqual(3, GpgConvert.ToDays(DateTime.SpecifyKind(localToday.AddDays(3), DateTimeKind.Unspecified), now));
+        }
+
+        [TestMethod]
+        public void ToDays_RejectsTodayAndPastDates()
+        {
+            DateTime now = new DateTime(2026, 12, 14, 12, 0, 0, DateTimeKind.Utc);
+            // 0 days would make gpg create a key that never expires; negative days are invalid.
+            Assert.ThrowsException<ArgumentOutOfRangeException>(() => GpgConvert.ToDays(new DateTime(2026, 12, 14, 23, 0, 0, DateTimeKind.Utc), now));
+            Assert.ThrowsException<ArgumentOutOfRangeException>(() => GpgConvert.ToDays(new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc), now));
+            Assert.ThrowsException<ArgumentOutOfRangeException>(() => GpgConvert.ToDays(DateTime.Today.AddDays(-1)));
+        }
+
+        [TestMethod]
+        public void ExpirationInThePast_IsRejectedBeforeGpgStarts()
+        {
+            DateTime yesterday = DateTime.UtcNow.AddDays(-1);
+            var e1 = Assert.ThrowsException<ArgumentOutOfRangeException>(
+                () => new GpgChangeExpiration(new KeyId("0123456789ABCDEF"), yesterday));
+            Assert.AreEqual("expirationDate", e1.ParamName);
+
+            var e2 = Assert.ThrowsException<ArgumentOutOfRangeException>(
+                () => new GpgGenerateKey(new Name("Test User"), new Email("test@example.com"), "", KeyAlgorithm.RsaRsa, 2048, yesterday));
+            Assert.AreEqual("expirationDate", e2.ParamName);
+
+            // "Never expires" is still accepted.
+            new GpgChangeExpiration(new KeyId("0123456789ABCDEF"), DateTime.MaxValue);
+            new GpgGenerateKey(new Name("Test User"), new Email("test@example.com"), "", KeyAlgorithm.RsaRsa, 2048, DateTime.MinValue);
+        }
+
+        [TestMethod]
+        public void ConvertTimestamp_ReturnsUtc()
+        {
+            DateTime d = Utils.ConvertTimestamp(1765670400); // 2025-12-14T00:00:00Z
+            Assert.AreEqual(DateTimeKind.Utc, d.Kind);
+            Assert.AreEqual(new DateTime(2025, 12, 14, 0, 0, 0, DateTimeKind.Utc), d);
+            Assert.AreEqual(GpgConvert.ToDate("1765670400"), d);
         }
 
         [TestMethod]

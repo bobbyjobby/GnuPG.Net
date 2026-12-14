@@ -38,10 +38,13 @@ namespace GpgApi
         /// <param name="keyId"></param>
         /// <param name="expirationDate"></param>
         /// <exception cref="System.ArgumentNullException"/>
+        /// <exception cref="System.ArgumentOutOfRangeException">The expiration date is today or in the past.</exception>
         public GpgChangeExpiration(KeyId keyId, DateTime expirationDate)
         {
             if (keyId == null)
                 throw new ArgumentNullException("keyId");
+
+            GpgConvert.ValidateExpirationDate(expirationDate, "expirationDate");
 
             KeyId = keyId;
             ExpirationDate = expirationDate;

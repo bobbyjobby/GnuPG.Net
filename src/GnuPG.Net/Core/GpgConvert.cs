@@ -1,7 +1,7 @@
 ﻿#region License
 /*
     Copyright (c) 2011 Jimmy Gilles <jimmygilles@gmail.com>
-    Modified by GnuPG.Net contributors, 2026: ToDays treats DateTime.MinValue and MaxValue as "never expires".
+    Modified by GnuPG.Net contributors, 2026: ToDays treats DateTime.MinValue and MaxValue as "never expires", uses UTC consistently and rejects past dates.
  
     This file is part of GpgApi.
 
@@ -199,14 +199,54 @@ namespace GpgApi
             return new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(i);
         }
 
+        /// <summary>
+        /// Converts an expiration date to the number of days gpg expects at the "keygen.valid" prompt.
+        /// </summary>
+        /// <remarks>
+        /// <see cref="DateTime.MinValue"/> and <see cref="DateTime.MaxValue"/> mean "never expires" and return 0.
+        /// A <see cref="DateTimeKind.Utc"/> date is compared with today's UTC date; a local or unspecified
+        /// date is compared with today's local date, so the key expires on the calendar day the caller gave.
+        /// </remarks>
+        /// <exception cref="System.ArgumentOutOfRangeException">The date is today or in the past. gpg reads 0 days as "never expires" and rejects negative values.</exception>
         public static Int32 ToDays(DateTime date)
+        {
+            return ToDays(date, DateTime.UtcNow);
+        }
+
+        internal static Int32 ToDays(DateTime date, DateTime utcNow)
         {
             // DateTime.MinValue / MaxValue mean "never expires", which gpg spells as 0 days.
             if (date == DateTime.MinValue || date == DateTime.MaxValue)
                 return 0;
 
-            date = new DateTime(date.Year, date.Month, date.Day, 0, 0, 0);
-            return (date - DateTime.Today).Days;
+            DateTime today = date.Kind == DateTimeKind.Utc
+                ? utcNow.Date
+                : DateTime.SpecifyKind(utcNow, DateTimeKind.Utc).ToLocalTime().Date;
+
+            Int32 days = (date.Date - today).Days;
+            if (days < 1)
+                throw new ArgumentOutOfRangeException("date", date, PastExpirationMessage);
+
+            return days;
+        }
+
+        private const String PastExpirationMessage =
+            "The expiration date must be after today. Use DateTime.MinValue or DateTime.MaxValue for a key that never expires.";
+
+        /// <summary>
+        /// Throws <see cref="ArgumentOutOfRangeException"/> (naming <paramref name="paramName"/>)
+        /// if <paramref name="date"/> is today or in the past, so the error surfaces before gpg starts.
+        /// </summary>
+        public static void ValidateExpirationDate(DateTime date, String paramName)
+        {
+            try
+            {
+                ToDays(date);
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                throw new ArgumentOutOfRangeException(paramName, date, PastExpirationMessage);
+            }
         }
     }
 }
