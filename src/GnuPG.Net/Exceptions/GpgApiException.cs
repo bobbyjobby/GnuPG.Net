@@ -23,43 +23,20 @@ using System.Runtime.Serialization;
 
 namespace GpgApi
 {
-    /// <summary>
-    /// This is the base class for all exception thrown by the GpgApi
-    /// </summary>
+    /// <summary>The base class for all exceptions thrown by GnuPG.Net.</summary>
     [Serializable]
     public class GpgApiException : Exception
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgApiException"/> class.
-        /// </summary>
-        public GpgApiException()
-        {
-        }
+        /// <summary>Initializes a new instance with a default message.</summary>
+        public GpgApiException() { }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgApiException"/> class with a specified error message.
-        /// </summary>
-        /// <param name="message">The error message that explains the reason for this exception.</param>
-        public GpgApiException(String message) : base(message)
-        {
-        }
+        /// <summary>Initializes a new instance with the specified error message.</summary>
+        public GpgApiException(String message) : base(message) { }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgApiException"/> class with serialized data.
-        /// </summary>
-        /// <param name="info">The object that holds the serialized object data. </param>
-        /// <param name="context">An object that describes the source or destination of the serialized data.</param>
-        protected GpgApiException(SerializationInfo info, StreamingContext context) : base(info, context)
-        {
-        }
+        /// <summary>Initializes a new instance with the specified error message and inner exception.</summary>
+        public GpgApiException(String message, Exception innerException) : base(message, innerException) { }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgApiException"/> class with a specified error message and the exception that is the cause of this exception.
-        /// </summary>
-        /// <param name="message">The error message that explains the reason for this exception.</param>
-        /// <param name="innerException">The exception that is the cause of the current exception, or a null reference (Nothing in Visual Basic) if no inner exception is specified.</param>
-        public GpgApiException(String message, Exception innerException) : base(message, innerException)
-        {
-        }
+        /// <summary>Initializes a new instance from serialized data (kept for GpgApi 1.x compatibility).</summary>
+        protected GpgApiException(SerializationInfo info, StreamingContext context) : base(info, context) { }
     }
 }
