@@ -172,6 +172,7 @@ namespace GpgApi
         /// <summary>
         /// Runs gpg on a background thread and returns a task that completes with the result.
         /// Cancelling <paramref name="cancellationToken"/> stops gpg and throws <see cref="OperationCanceledException"/>.
+        /// If gpg has already finished when the token is cancelled, the task completes with that result instead.
         /// </summary>
         public Task<GpgInterfaceResult> RunAsync(CancellationToken cancellationToken = default(CancellationToken))
         {
@@ -181,11 +182,21 @@ namespace GpgApi
             {
                 using (cancellationToken.Register(Abort))
                 {
-                    GpgInterfaceResult result = Execute();
-                    cancellationToken.ThrowIfCancellationRequested();
-                    return result;
+                    return CompleteRun(Execute(), cancellationToken);
                 }
             }, cancellationToken, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        }
+
+        /// <summary>
+        /// Turns a finished run into the task's outcome. Only a run that was actually aborted is
+        /// reported as cancelled; a run that completed (successfully or with another error) keeps
+        /// its result even if the token was cancelled after gpg finished.
+        /// </summary>
+        internal static GpgInterfaceResult CompleteRun(GpgInterfaceResult result, CancellationToken cancellationToken)
+        {
+            if (result != null && result.Message == GpgInterfaceMessage.Aborted)
+                cancellationToken.ThrowIfCancellationRequested();
+            return result;
         }
 
         [Obsolete("Use RunAsync(CancellationToken) instead.")]
