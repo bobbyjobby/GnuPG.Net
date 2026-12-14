@@ -132,5 +132,53 @@ namespace GnuPG.Net.Tests
         {
             Assert.AreEqual("unittest@unittest.com", new Email("unittest@unittest.com"));
         }
+
+        [DataTestMethod]
+        [DataRow("a+b@x.com")]
+        [DataRow("first.last@example.email")]
+        [DataRow("someone@example.technology")]
+        [DataRow("user@b\u00fccher.example")]
+        [DataRow("\u7528\u6237@\u4f8b\u5b50.\u5e7f\u544a")]
+        [DataRow("o'brien@example.co.uk")]
+        [DataRow("user@localhost")]
+        public void IsValidAcceptsRealWorldAddresses(String email)
+        {
+            Assert.IsTrue(Email.IsValid(email), email);
+        }
+
+        [DataTestMethod]
+        [DataRow("@example.com")]
+        [DataRow("user@")]
+        [DataRow("@")]
+        [DataRow("a@b@example.com")]
+        [DataRow("user name@example.com")]
+        [DataRow("user@example.com\nNAME")]
+        [DataRow("user@example.com\r")]
+        [DataRow("<user@example.com>")]
+        [DataRow("user@exa>mple.com")]
+        public void IsValidRejectsMalformedAddresses(String email)
+        {
+            Assert.IsFalse(Email.IsValid(email), email);
+        }
+
+        [TestMethod]
+        public void SplitUserInfoKeepsPlusAddressAndLongTldInEmail()
+        {
+            Utils.SplitUserInfo("Alice Example (work) <alice+gpg@example.technology>", out Name name, out Email email, out String comment);
+
+            Assert.AreEqual(new Name("Alice Example"), name);
+            Assert.AreEqual(new Email("alice+gpg@example.technology"), email);
+            Assert.AreEqual("work", comment);
+        }
+
+        [TestMethod]
+        public void SplitUserInfoKeepsInternationalisedDomainInEmail()
+        {
+            Utils.SplitUserInfo("Bob <bob@b\u00fccher.example>", out Name name, out Email email, out String comment);
+
+            Assert.AreEqual(new Name("Bob"), name);
+            Assert.AreEqual(new Email("bob@b\u00fccher.example"), email);
+            Assert.IsNull(comment);
+        }
     }
 }
