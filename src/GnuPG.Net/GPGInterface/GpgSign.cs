@@ -23,7 +23,7 @@ using System.Globalization;
 using System.IO;
 using System.Security;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Signs a file.

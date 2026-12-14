@@ -24,7 +24,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using GpgApi;
+using GnuPG.Net;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace GnuPG.Net.Tests

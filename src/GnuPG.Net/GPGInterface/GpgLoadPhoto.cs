@@ -23,7 +23,7 @@
 using System;
 using System.IO;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Retrieves a photo associated to the key.
@@ -41,7 +41,7 @@ namespace GpgApi
         public Byte[] Photo { get; private set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgLoadPhoto"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgLoadPhoto"/> class.
         /// </summary>
         /// <param name="keyId"></param>
         /// <param name="index"></param>

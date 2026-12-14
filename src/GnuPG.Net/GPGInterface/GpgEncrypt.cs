@@ -23,22 +23,22 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Encrypt (and sign) a key.
     /// </summary>
     /// <remarks>
-    /// Here is the list of <see cref="GpgApi.GpgInterfaceMessage"/> used by this class.
+    /// Here is the list of <see cref="GnuPG.Net.GpgInterfaceMessage"/> used by this class.
     /// <list type="bullet">
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.FileNotFound"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.BeginSigning"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.SignatureCreated"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.BeginEncryption"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.EndEncryption"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.SignatureKeyExpired"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.InvalidRecipient"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.InvalidFileName"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.FileNotFound"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.BeginSigning"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.SignatureCreated"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.BeginEncryption"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.EndEncryption"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.SignatureKeyExpired"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.InvalidRecipient"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.InvalidFileName"/></term></item>
     /// </list>
     /// </remarks>
     public sealed class GpgEncrypt : GpgInterface
@@ -52,7 +52,7 @@ namespace GpgApi
         public CipherAlgorithm CipherAlgorithm { get; private set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgEncrypt"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgEncrypt"/> class.
         /// </summary>
         /// <param name="fileName"></param>
         /// <param name="encryptedFileName"></param>

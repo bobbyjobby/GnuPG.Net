@@ -20,7 +20,7 @@
 
 using System;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Represents a gpg datetime.
@@ -48,7 +48,7 @@ namespace GpgApi
         public Boolean IsUnlimited { get; private set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgDateTime"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgDateTime"/> class.
         /// By default, the new instance is an Unlimited datetime.
         /// </summary>
         public GpgDateTime()
@@ -58,7 +58,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgDateTime"/> class to the specified datetime.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgDateTime"/> class to the specified datetime.
         /// </summary>
         /// <param name="datetime">The datetime.</param>
         public GpgDateTime(DateTime datetime)
@@ -95,7 +95,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Returns the hash code for this <see cref="GpgApi.GpgDateTime"/>.
+        /// Returns the hash code for this <see cref="GnuPG.Net.GpgDateTime"/>.
         /// </summary>
         /// <returns>A 32-bit signed integer hash code.</returns>
         public override Int32 GetHashCode()
@@ -104,9 +104,9 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether the specified <see cref="System.Object"/> equals the current <see cref="GpgApi.GpgDateTime"/>.
+        /// Determines whether the specified <see cref="System.Object"/> equals the current <see cref="GnuPG.Net.GpgDateTime"/>.
         /// </summary>
-        /// <param name="obj">The object to compare with the current <see cref="GpgApi.GpgDateTime"/>.</param>
+        /// <param name="obj">The object to compare with the current <see cref="GnuPG.Net.GpgDateTime"/>.</param>
         /// <returns>true if the specified Object equals the current GpgDateTime; otherwise false.</returns>
         public override Boolean Equals(Object obj)
         {
@@ -114,9 +114,9 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether the specified <see cref="GpgApi.GpgDateTime"/> equals the current <see cref="GpgApi.GpgDateTime"/>.
+        /// Determines whether the specified <see cref="GnuPG.Net.GpgDateTime"/> equals the current <see cref="GnuPG.Net.GpgDateTime"/>.
         /// </summary>
-        /// <param name="other">The GpgDateTime to compare with the current <see cref="GpgApi.GpgDateTime"/>.</param>
+        /// <param name="other">The GpgDateTime to compare with the current <see cref="GnuPG.Net.GpgDateTime"/>.</param>
         /// <returns>true if the specified GpgDateTime equals the current GpgDateTime; otherwise false.</returns>
         public Boolean Equals(GpgDateTime other)
         {
@@ -124,7 +124,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether two <see cref="GpgApi.GpgDateTime"/>s are equals.
+        /// Determines whether two <see cref="GnuPG.Net.GpgDateTime"/>s are equals.
         /// </summary>
         /// <param name="gpgDateTime1">The first GpgDateTime to compare</param>
         /// <param name="gpgDateTime2">The second GpgDateTime to compare</param>
@@ -141,7 +141,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether two <see cref="GpgApi.GpgDateTime"/>s are equals.
+        /// Determines whether two <see cref="GnuPG.Net.GpgDateTime"/>s are equals.
         /// </summary>
         /// <param name="gpgDateTime1">The first GpgDateTime to compare</param>
         /// <param name="gpgDateTime2">The second GpgDateTime to compare</param>
@@ -152,7 +152,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether two <see cref="GpgApi.GpgDateTime"/>s are differents.
+        /// Determines whether two <see cref="GnuPG.Net.GpgDateTime"/>s are differents.
         /// </summary>
         /// <param name="gpgDateTime1">The first GpgDateTime to compare</param>
         /// <param name="gpgDateTime2">The second GpgDateTime to compare</param>

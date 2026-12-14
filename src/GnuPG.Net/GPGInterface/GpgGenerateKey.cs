@@ -22,21 +22,21 @@
 using System;
 using System.Security;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Generates a new key pair and adds it to the user's keyring.
     /// </summary>
     /// <remarks>
-    /// Here is the list of <see cref="GpgApi.GpgInterfaceMessage"/> used by this class.
+    /// Here is the list of <see cref="GnuPG.Net.GpgInterfaceMessage"/> used by this class.
     /// <list type="bullet">
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.GeneratingPrimeNumbers"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.GeneratingDsaKey"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.GeneratingELGamalKey"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.NeedEntropy"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.SizeTooSmall"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.SizeTooBig"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.KeyNotCreated"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.GeneratingPrimeNumbers"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.GeneratingDsaKey"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.GeneratingELGamalKey"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.NeedEntropy"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.SizeTooSmall"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.SizeTooBig"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.KeyNotCreated"/></term></item>
     /// </list>
     /// </remarks>
     public sealed class GpgGenerateKey : GpgInterface
@@ -50,7 +50,7 @@ namespace GpgApi
         public String FingerPrint { get; private set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgGenerateKey"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgGenerateKey"/> class.
         /// </summary>
         /// <param name="name"></param>
         /// <param name="email"></param>

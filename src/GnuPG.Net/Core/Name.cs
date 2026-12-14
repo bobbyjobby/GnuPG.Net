@@ -21,7 +21,7 @@
 using System;
 using System.Text.RegularExpressions;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Represents a valid name.
@@ -44,7 +44,7 @@ namespace GpgApi
         private readonly String _name;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.Name"/> class to the specified name.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.Name"/> class to the specified name.
         /// </summary>
         /// <param name="name">A name.</param>
         /// <exception cref="InvalidNameException"><paramref name="name"/> is not a valid name.</exception>
@@ -65,7 +65,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Returns the hash code for this <see cref="GpgApi.Name"/>.
+        /// Returns the hash code for this <see cref="GnuPG.Net.Name"/>.
         /// </summary>
         /// <returns>A 32-bit signed integer hash code.</returns>
         public override Int32 GetHashCode()
@@ -74,9 +74,9 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether the specified <see cref="System.Object"/> equals the current <see cref="GpgApi.Name"/>.
+        /// Determines whether the specified <see cref="System.Object"/> equals the current <see cref="GnuPG.Net.Name"/>.
         /// </summary>
-        /// <param name="obj">The object to compare with the current <see cref="GpgApi.Name"/>.</param>
+        /// <param name="obj">The object to compare with the current <see cref="GnuPG.Net.Name"/>.</param>
         /// <returns>true if the specified Object equals the current Name; otherwise false.</returns>
         public override Boolean Equals(Object obj)
         {
@@ -84,9 +84,9 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether the specified <see cref="GpgApi.Name"/> equals the current <see cref="GpgApi.Name"/>.
+        /// Determines whether the specified <see cref="GnuPG.Net.Name"/> equals the current <see cref="GnuPG.Net.Name"/>.
         /// </summary>
-        /// <param name="other">The Name to compare with the current <see cref="GpgApi.Name"/>.</param>
+        /// <param name="other">The Name to compare with the current <see cref="GnuPG.Net.Name"/>.</param>
         /// <returns>true if the specified Name equals the current Name; otherwise false.</returns>
         public Boolean Equals(Name other)
         {
@@ -94,7 +94,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether two <see cref="GpgApi.Name"/>s are equals.
+        /// Determines whether two <see cref="GnuPG.Net.Name"/>s are equals.
         /// </summary>
         /// <param name="name1">The first Name to compare</param>
         /// <param name="name2">The second Name to compare</param>
@@ -111,7 +111,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether two <see cref="GpgApi.Name"/>s are equals.
+        /// Determines whether two <see cref="GnuPG.Net.Name"/>s are equals.
         /// </summary>
         /// <param name="name1">The first Name to compare</param>
         /// <param name="name2">The second Name to compare</param>
@@ -122,7 +122,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether two <see cref="GpgApi.Name"/>s are differents.
+        /// Determines whether two <see cref="GnuPG.Net.Name"/>s are differents.
         /// </summary>
         /// <param name="name1">The first Name to compare</param>
         /// <param name="name2">The second Name to compare</param>

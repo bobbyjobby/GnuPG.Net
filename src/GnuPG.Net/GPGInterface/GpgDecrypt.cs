@@ -23,23 +23,23 @@ using System.Globalization;
 using System.IO;
 using System.Security;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Decrypts a file and checks the signature (if signed).
     /// </summary>
     /// <remarks>
-    /// Here is the list of <see cref="GpgApi.GpgInterfaceMessage"/> used by this class.
+    /// Here is the list of <see cref="GnuPG.Net.GpgInterfaceMessage"/> used by this class.
     /// <list type="bullet">
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.BeginDecryption"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.EndDecryption"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.DecryptionOk"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.DecryptionFailed"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.NoSecretKey"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.NoPublicKey"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.DataError"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.InvalidFileName"/></term></item>
-    ///     <item><term><see cref="GpgApi.GpgInterfaceMessage.FileNotFound"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.BeginDecryption"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.EndDecryption"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.DecryptionOk"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.DecryptionFailed"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.NoSecretKey"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.NoPublicKey"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.DataError"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.InvalidFileName"/></term></item>
+    ///     <item><term><see cref="GnuPG.Net.GpgInterfaceMessage.FileNotFound"/></term></item>
     /// </list>
     /// </remarks>
     public sealed class GpgDecrypt : GpgInterface
@@ -57,7 +57,7 @@ namespace GpgApi
         public KeyOwnerTrust SignatureTrust { get; private set; }   // Confiance en cette clé (peut-être récupéré à partir du trousseau de clés)
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgDecrypt"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgDecrypt"/> class.
         /// </summary>
         /// <param name="encryptedFileName"></param>
         /// <param name="decryptedFileName"></param>

@@ -21,7 +21,7 @@
 using System;
 using System.Text.RegularExpressions;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Represents a fingerprint.
@@ -44,7 +44,7 @@ namespace GpgApi
         private readonly String _fingerPrint;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.FingerPrint"/> class to the specified fingerprint.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.FingerPrint"/> class to the specified fingerprint.
         /// </summary>
         /// <param name="fingerPrint">A fingerprint</param>
         /// <exception cref="InvalidFingerPrintException"><paramref name="fingerPrint"/> is not a valid fingerprint.</exception>
@@ -65,7 +65,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Returns the hash code for this <see cref="GpgApi.FingerPrint"/>.
+        /// Returns the hash code for this <see cref="GnuPG.Net.FingerPrint"/>.
         /// </summary>
         /// <returns>A 32-bit signed integer hash code.</returns>
         public override Int32 GetHashCode()
@@ -74,9 +74,9 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether the specified <see cref="System.Object"/> equals the current <see cref="GpgApi.FingerPrint"/>.
+        /// Determines whether the specified <see cref="System.Object"/> equals the current <see cref="GnuPG.Net.FingerPrint"/>.
         /// </summary>
-        /// <param name="obj">The object to compare with the current <see cref="GpgApi.FingerPrint"/>.</param>
+        /// <param name="obj">The object to compare with the current <see cref="GnuPG.Net.FingerPrint"/>.</param>
         /// <returns>true if the specified Object equals the current FingerPrint; otherwise false.</returns>
         public override Boolean Equals(Object obj)
         {
@@ -84,9 +84,9 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether the specified <see cref="GpgApi.FingerPrint"/> equals the current <see cref="GpgApi.FingerPrint"/>.
+        /// Determines whether the specified <see cref="GnuPG.Net.FingerPrint"/> equals the current <see cref="GnuPG.Net.FingerPrint"/>.
         /// </summary>
-        /// <param name="other">The fingerprint to compare with the current <see cref="GpgApi.FingerPrint"/>.</param>
+        /// <param name="other">The fingerprint to compare with the current <see cref="GnuPG.Net.FingerPrint"/>.</param>
         /// <returns>true if the specified FingerPrint equals the current FingerPrint; otherwise false.</returns>
         public Boolean Equals(FingerPrint other)
         {
@@ -94,7 +94,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether two <see cref="GpgApi.FingerPrint"/>s are equals.
+        /// Determines whether two <see cref="GnuPG.Net.FingerPrint"/>s are equals.
         /// </summary>
         /// <param name="fingerPrint1">The first FingerPrint to compare</param>
         /// <param name="fingerPrint2">The second FingerPrint to compare</param>
@@ -111,7 +111,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether two <see cref="GpgApi.FingerPrint"/>s are equals.
+        /// Determines whether two <see cref="GnuPG.Net.FingerPrint"/>s are equals.
         /// </summary>
         /// <param name="fingerPrint1">The first FingerPrint to compare</param>
         /// <param name="fingerPrint2">The second FingerPrint to compare</param>
@@ -122,7 +122,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Determines whether two <see cref="GpgApi.FingerPrint"/>s are differents.
+        /// Determines whether two <see cref="GnuPG.Net.FingerPrint"/>s are differents.
         /// </summary>
         /// <param name="fingerPrint1">The first FingerPrint to compare</param>
         /// <param name="fingerPrint2">The second FingerPrint to compare</param>

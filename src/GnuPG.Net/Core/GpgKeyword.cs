@@ -1,4 +1,4 @@
-﻿namespace GpgApi
+﻿namespace GnuPG.Net
 {
     internal enum GpgKeyword
     {

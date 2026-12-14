@@ -21,7 +21,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Removes one or multiple keys from the secret and public keyring.
@@ -35,7 +35,7 @@ namespace GpgApi
         public Boolean SecretOnly { get; private set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgDeleteKeys"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgDeleteKeys"/> class.
         /// </summary>
         /// <param name="keyIds"></param>
         /// <param name="secretOnly"></param>

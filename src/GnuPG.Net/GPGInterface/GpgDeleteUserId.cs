@@ -20,7 +20,7 @@
 
 using System;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Can be used to delete either a photo or a userinfo.
@@ -31,7 +31,7 @@ namespace GpgApi
         public UInt32 Index { get; private set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgDeleteUserId"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgDeleteUserId"/> class.
         /// </summary>
         /// <param name="keyId"></param>
         /// <param name="index"></param>

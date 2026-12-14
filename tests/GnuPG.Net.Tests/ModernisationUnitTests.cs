@@ -20,7 +20,7 @@
 
 using System;
 using System.Diagnostics;
-using GpgApi;
+using GnuPG.Net;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace GnuPG.Net.Tests

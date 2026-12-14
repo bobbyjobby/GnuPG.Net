@@ -20,7 +20,7 @@
 #endregion License
 
 using System;
-using GpgApi;
+using GnuPG.Net;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace GnuPG.Net.Tests

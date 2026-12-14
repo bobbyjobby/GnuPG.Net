@@ -20,7 +20,7 @@
 
 using System;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     public sealed class KeySub : AbstractKeySignable
     {
@@ -33,7 +33,7 @@ namespace GpgApi
         public KeyTrust Trust { get; set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.KeySub"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.KeySub"/> class.
         /// </summary>
         public KeySub()
         {

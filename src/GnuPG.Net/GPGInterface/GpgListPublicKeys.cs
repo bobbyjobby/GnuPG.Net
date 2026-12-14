@@ -24,7 +24,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Retrieves the list of all public keys in the user's keyring.

@@ -26,7 +26,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// A task-based, exception-throwing facade over the individual <see cref="GpgInterface"/> operations.

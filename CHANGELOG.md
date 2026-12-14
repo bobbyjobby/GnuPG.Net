@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed / breaking
+- The namespace is now `GnuPG.Net` instead of `GpgApi`, matching the package and assembly name. Replace `using GpgApi;` with `using GnuPG.Net;`. Type names are unchanged.
+
 ## 2.0.0-preview.1
 
 First release of GnuPG.Net, forked from GpgApi 1.5.0 (Jimmy Gilles, 2013) by way of a netstandard2.0 port.

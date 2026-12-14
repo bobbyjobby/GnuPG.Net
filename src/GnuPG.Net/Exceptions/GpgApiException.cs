@@ -21,7 +21,7 @@
 using System;
 using System.Runtime.Serialization;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// This is the base class for all exception thrown by the GpgApi
@@ -30,14 +30,14 @@ namespace GpgApi
     public class GpgApiException : Exception
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgApiException"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgApiException"/> class.
         /// </summary>
         public GpgApiException()
         {
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgApiException"/> class with a specified error message.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgApiException"/> class with a specified error message.
         /// </summary>
         /// <param name="message">The error message that explains the reason for this exception.</param>
         public GpgApiException(String message) : base(message)
@@ -45,7 +45,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgApiException"/> class with serialized data.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgApiException"/> class with serialized data.
         /// </summary>
         /// <param name="info">The object that holds the serialized object data. </param>
         /// <param name="context">An object that describes the source or destination of the serialized data.</param>
@@ -54,7 +54,7 @@ namespace GpgApi
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgApiException"/> class with a specified error message and the exception that is the cause of this exception.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgApiException"/> class with a specified error message and the exception that is the cause of this exception.
         /// </summary>
         /// <param name="message">The error message that explains the reason for this exception.</param>
         /// <param name="innerException">The exception that is the cause of the current exception, or a null reference (Nothing in Visual Basic) if no inner exception is specified.</param>

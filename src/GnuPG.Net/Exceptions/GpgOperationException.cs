@@ -22,7 +22,7 @@
 
 using System;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Thrown by <see cref="GpgClient"/> when a gpg operation does not succeed.

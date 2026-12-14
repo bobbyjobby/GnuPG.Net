@@ -20,7 +20,7 @@
 
 using System;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Changes the owner trust of a key.
@@ -31,7 +31,7 @@ namespace GpgApi
         public KeyOwnerTrust OwnerTrust { get; private set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgChangeOwnerTrust"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgChangeOwnerTrust"/> class.
         /// </summary>
         /// <param name="keyId"></param>
         /// <param name="ownerTrust"></param>

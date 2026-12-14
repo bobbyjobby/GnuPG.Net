@@ -22,7 +22,7 @@ using System;
 using System.Globalization;
 using System.IO;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Verifies a file's signature.

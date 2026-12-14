@@ -28,7 +28,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Finds the gpg executable and its version on Windows, macOS and Linux.

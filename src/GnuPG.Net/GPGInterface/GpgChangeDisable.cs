@@ -20,7 +20,7 @@
 
 using System;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// <summary>
     /// Changes the status of a key from enable to disable and vice versa.
@@ -31,7 +31,7 @@ namespace GpgApi
         public Boolean Disable { get; private set; }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="GpgApi.GpgChangeDisable"/> class.
+        /// Initializes a new instance of the <see cref="GnuPG.Net.GpgChangeDisable"/> class.
         /// </summary>
         /// <param name="keyId"></param>
         /// <param name="disable"></param>

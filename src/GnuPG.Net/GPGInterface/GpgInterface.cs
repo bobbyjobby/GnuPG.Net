@@ -30,7 +30,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     public delegate void GpgInterfaceEventHandler(GpgInterface sender, GpgInterfaceResult result);
 
@@ -563,7 +563,7 @@ namespace GpgApi
         /// You will lose all the benefit of a SecureString if you use this method.
         /// </summary>
         /// <param name="s">The string to convert.</param>
-        /// <returns>A SecureString that can be used in GpgApi.</returns>
+        /// <returns>A SecureString that can be used in GnuPG.Net.</returns>
         public static SecureString GetSecureStringFromString(String s)
         {
             SecureString secureString = new SecureString();

@@ -18,10 +18,10 @@
 */
 #endregion License
 
-using GpgApi;
+using GnuPG.Net;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace GpgApiUnitTests
+namespace GnuPG.Net.Tests
 {
     [TestClass]
     public class GpgConvertTest

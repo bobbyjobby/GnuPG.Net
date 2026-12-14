@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Security;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     /// http://stackoverflow.com/questions/1800695/c-sharp-securestring-question
     /// Copyright (C) 2010 Douglas Day

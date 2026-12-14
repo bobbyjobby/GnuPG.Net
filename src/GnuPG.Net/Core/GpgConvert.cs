@@ -21,7 +21,7 @@
 
 using System;
 
-namespace GpgApi
+namespace GnuPG.Net
 {
     internal static class GpgConvert
     {
