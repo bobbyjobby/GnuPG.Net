@@ -42,8 +42,31 @@ namespace GpgApi
         public String FileName { get; private set; }
         public KeyId KeyId { get; private set; }
         public IEnumerable<Uri> Servers { get; private set; }
+
+        /// <summary>
+        /// The fingerprint of the last key gpg reported as imported.
+        /// When importing several keys, use <see cref="ImportedKeys"/> instead.
+        /// </summary>
         public FingerPrint FingerPrint { get; private set; }
+
+        /// <summary>
+        /// What changed for the last key gpg reported as imported.
+        /// When importing several keys, use <see cref="ImportedKeys"/> instead.
+        /// </summary>
         public Import Import { get; private set; }
+
+        /// <summary>
+        /// Every key gpg reported as imported, in the order gpg reported them.
+        /// A key reported more than once (a secret key's public and secret parts) appears once, with its flags combined.
+        /// </summary>
+        public IReadOnlyList<ImportedKey> ImportedKeys { get { return _importedKeys; } }
+
+        /// <summary>
+        /// The totals gpg reported for the whole import, or null if gpg did not report them.
+        /// </summary>
+        public ImportResult Result { get; private set; }
+
+        private readonly List<ImportedKey> _importedKeys = new List<ImportedKey>();
 
         /// <summary>
         /// Initializes a new instance of the <see cref="GpgApi.GpgImportKey"/> class.
@@ -113,26 +136,31 @@ namespace GpgApi
 
                 case GpgKeyword.IMPORT_OK:
                 {
-                    String[] parts = line.Split(new Char[] { ' ' });
+                    String[] parts = line.Split(new Char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                    if (parts.Length < 2)
+                        break;
 
-                    Int32 flag = Int32.Parse(parts[0], CultureInfo.InvariantCulture);
-                    FingerPrint = new FingerPrint(parts[1]);
+                    Int32 flag;
+                    if (!Int32.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out flag) || !FingerPrint.IsValid(parts[1]))
+                        break;
 
-                    if (flag == 0)
-                        Import = Import.Unchanged;
-                    if ((flag & 1) == 1)
-                        Import |= Import.NewKey;
-                    if ((flag & 2) == 2)
-                        Import |= Import.NewUserIds;
-                    if ((flag & 4) == 4)
-                        Import |= Import.NewSignatures;
-                    if ((flag & 8) == 8)
-                        Import |= Import.NewSubKeys;
-                    if ((flag & 16) == 16)
-                        Import |= Import.ContainsPrivateKey;
+                    FingerPrint fingerPrint = new FingerPrint(parts[1]);
+                    Import import = ImportedKey.ParseFlags(flag);
 
+                    ImportedKey existing = _importedKeys.Find(k => k.FingerPrint == fingerPrint);
+                    if (existing != null)
+                        existing.Import = ImportedKey.Merge(existing.Import, import);
+                    else
+                        _importedKeys.Add(existing = new ImportedKey(fingerPrint, import));
+
+                    FingerPrint = existing.FingerPrint;
+                    Import = existing.Import;
                     break;
                 }
+
+                case GpgKeyword.IMPORT_RES:
+                    Result = ImportResult.Parse(line);
+                    break;
             }
 
             return GpgInterfaceResult.Success;

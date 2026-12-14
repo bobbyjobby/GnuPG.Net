@@ -1,4 +1,4 @@
-#region License
+﻿#region License
 /*
     Copyright (c) 2026 GnuPG.Net contributors.
 
@@ -182,6 +182,39 @@ namespace GnuPG.Net.Tests
 
                 IList<Key> keys = await other.Client.ListPublicKeysAsync();
                 Assert.IsTrue(keys.Any(k => k.FingerPrint == _fingerprint));
+            }
+        }
+
+        [TestMethod]
+        public async Task ImportKeyFile_WithSeveralKeys_ReportsEveryKey()
+        {
+            string first = await Client.ExportPublicKeyAsync(_key.Id);
+
+            using (TestGpgHome second = TestGpgHome.Create())
+            using (TestGpgHome target = TestGpgHome.Create())
+            {
+                string secondFingerprint = await second.Client.GenerateKeyAsync(
+                    new Name("Second Key"), new Email("second@example.com"), TestGpgHome.Passphrase, "second",
+                    KeyAlgorithm.RsaRsa, 2048, new DateTime(2050, 1, 1));
+                IList<Key> secondKeys = await second.Client.ListPublicKeysAsync();
+                string secondExport = await second.Client.ExportPublicKeyAsync(secondKeys.Single().Id);
+
+                string file = target.NewFile("keys.asc", first + "\n" + secondExport);
+
+                GpgImportKey result = await target.Client.ImportKeyFileAsync(file);
+                CollectionAssert.AreEquivalent(
+                    new[] { _fingerprint, secondFingerprint },
+                    result.ImportedKeys.Select(k => k.FingerPrint.ToString()).ToArray());
+                Assert.IsTrue(result.ImportedKeys.All(k => k.Import == Import.NewKey));
+                Assert.IsNotNull(result.Result);
+                Assert.AreEqual(2, result.Result.Count);
+                Assert.AreEqual(2, result.Result.Imported);
+
+                // Importing again reports both keys as unchanged.
+                GpgImportKey again = await target.Client.ImportKeyFileAsync(file);
+                Assert.AreEqual(2, again.ImportedKeys.Count);
+                Assert.IsTrue(again.ImportedKeys.All(k => k.Import == Import.Unchanged));
+                Assert.AreEqual(2, again.Result.Unchanged);
             }
         }
 
