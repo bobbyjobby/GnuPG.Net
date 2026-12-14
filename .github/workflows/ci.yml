@@ -12,6 +12,7 @@ jobs:
   build-test:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -36,13 +37,39 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install gnupg
 
+      # Unpack the official GnuPG installer with 7-Zip instead of running it. Both `choco install gnupg`
+      # and running the installer ourselves with /S never returned on windows-latest, so we skip running
+      # it: 7-Zip can extract NSIS installers, and GnuPG on Windows runs from wherever bin\ is.
       - name: Install GnuPG (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
+        timeout-minutes: 10
+        env:
+          GNUPG_INSTALLER: gnupg-w32-2.5.22_20260831.exe
+          # From the release announcement: https://lists.gnupg.org/pipermail/gnupg-announce/2026q3/000509.html
+          GNUPG_SHA1: 66b3de1ba9179ced49ecbb0dfccb26d5b08ae4d0
         run: |
-          choco install gnupg -y --no-progress
-          "C:\Program Files (x86)\GnuPG\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
-          "C:\Program Files\GnuPG\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+          $ErrorActionPreference = 'Stop'
+          $exe = Join-Path $env:RUNNER_TEMP $env:GNUPG_INSTALLER
+          Invoke-WebRequest "https://gnupg.org/ftp/gcrypt/binary/$($env:GNUPG_INSTALLER)" -OutFile $exe -MaximumRetryCount 3 -RetryIntervalSec 5
+          $sha1 = (Get-FileHash $exe -Algorithm SHA1).Hash.ToLowerInvariant()
+          if ($sha1 -ne $env:GNUPG_SHA1) { throw "Checksum mismatch for ${exe}: got $sha1" }
+
+          $root = 'C:\GnuPG'
+          7z x $exe "-o$root" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "7-Zip failed with exit code $LASTEXITCODE" }
+
+          $gpg = Get-ChildItem $root -Recurse -Filter gpg.exe | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $gpg) {
+            Get-ChildItem $root -Recurse | Select-Object -ExpandProperty FullName
+            throw 'gpg.exe not found in the extracted installer'
+          }
+          Get-ChildItem (Split-Path $gpg) | Select-Object -ExpandProperty Name
+          & $gpg --version
+          if ($LASTEXITCODE -ne 0) { throw "gpg --version failed with exit code $LASTEXITCODE" }
+          # Put GnuPG ahead of Git for Windows' MSYS gpg, and pin GPG_PATH so the tests use it.
+          Split-Path $gpg | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          "GPG_PATH=$gpg" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: gpg version
         run: gpg --version
