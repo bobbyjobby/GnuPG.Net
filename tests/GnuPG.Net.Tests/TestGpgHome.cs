@@ -84,6 +84,16 @@ namespace GnuPG.Net.Tests
         public void Dispose()
         {
             // Stop the per-homedir gpg-agent so it doesn't outlive the test run.
+            KillAgent();
+
+            try { Directory.Delete(Path, true); } catch { /* best effort */ }
+        }
+
+        /// <summary>
+        /// Stops this home's gpg-agent, which also clears its passphrase cache. gpg starts a new agent when it next needs one.
+        /// </summary>
+        public void KillAgent()
+        {
             string gpgconf = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(GpgPath) ?? "", IsWindows ? "gpgconf.exe" : "gpgconf");
             if (File.Exists(gpgconf))
             {
@@ -97,8 +107,6 @@ namespace GnuPG.Net.Tests
                     // Best effort.
                 }
             }
-
-            try { Directory.Delete(Path, true); } catch { /* best effort */ }
         }
 
         private static void TryChmod700(string dir)
