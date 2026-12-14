@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write   # NuGet Trusted Publishing (OIDC)
 
 jobs:
   publish:
@@ -25,11 +26,18 @@ jobs:
       - name: Pack (version from tag)
         run: dotnet pack src/GnuPG.Net -c Release -o artifacts -p:Version=${GITHUB_REF_NAME#v}
 
+      - name: NuGet login (Trusted Publishing)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: bobbyjobby
+
       - name: Push to NuGet
-        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
       - name: GitHub release
         uses: softprops/action-gh-release@v2
         with:
           files: artifacts/*
           generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
