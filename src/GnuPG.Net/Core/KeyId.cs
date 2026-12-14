@@ -25,21 +25,27 @@ using System.Security.Permissions;
 namespace GpgApi
 {
     /// <summary>
-    /// Represents a key id.
+    /// Selects a key: either a 16-digit long key id, or a 40-digit (v4) or 64-digit (v5/v6) fingerprint.
+    /// GnuPG recommends fingerprints, because long key ids can collide.
     /// This class is immutable.
     /// </summary>
+    /// <remarks>
+    /// A fingerprint and the long key id derived from it are different values: they are not equal to each other.
+    /// </remarks>
     public sealed class KeyId : IEquatable<KeyId>
     {
-        private static readonly Regex _regex = new Regex(@"^[A-Za-z0-9]+$", RegexOptions.Compiled);
+        private static readonly Regex _regex = new Regex(@"^[A-Fa-f0-9]+\z", RegexOptions.Compiled);
 
         /// <summary>
-        /// Determines whether a key id is valid or not.
+        /// Determines whether a key id or fingerprint is valid or not.
         /// </summary>
-        /// <param name="keyId">The keyd id to check.</param>
+        /// <param name="keyId">The key id or fingerprint to check: 16, 40 or 64 hexadecimal digits.</param>
         /// <returns>true if the key id is valid; otherwise false.</returns>
         public static Boolean IsValid(String keyId)
         {
-            return keyId != null && keyId.Length == 16 && _regex.IsMatch(keyId);
+            return keyId != null
+                && (keyId.Length == 16 || keyId.Length == 40 || keyId.Length == 64)
+                && _regex.IsMatch(keyId);
         }
 
         private readonly String _keyId;
@@ -47,13 +53,33 @@ namespace GpgApi
         /// <summary>
         /// Initializes a new instance of the <see cref="GpgApi.KeyId"/> class to the specified keyid.
         /// </summary>
-        /// <param name="keyId">A key id.</param>
-        /// <exception cref="InvalidKeyIdException"><paramref name="keyId"/> is not a valid key id.</exception>
+        /// <param name="keyId">A 16-digit long key id, or a 40- or 64-digit fingerprint, in hexadecimal.</param>
+        /// <exception cref="InvalidKeyIdException"><paramref name="keyId"/> is not a valid key id or fingerprint.</exception>
         public KeyId(String keyId)
         {
             if (!KeyId.IsValid(keyId))
                 throw new InvalidKeyIdException();
             _keyId = keyId.ToUpperInvariant();
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="GpgApi.KeyId"/> class that selects a key by its fingerprint.
+        /// </summary>
+        /// <param name="fingerPrint">A 40- or 64-digit hexadecimal fingerprint.</param>
+        /// <exception cref="InvalidKeyIdException"><paramref name="fingerPrint"/> is null or not a valid fingerprint.</exception>
+        public KeyId(FingerPrint fingerPrint)
+            : this(fingerPrint == null ? null : fingerPrint.ToString())
+        {
+            if (!IsFingerPrint)
+                throw new InvalidKeyIdException();
+        }
+
+        /// <summary>
+        /// Gets whether this instance holds a full fingerprint (40 or 64 digits) rather than a 16-digit long key id.
+        /// </summary>
+        public Boolean IsFingerPrint
+        {
+            get { return _keyId.Length != 16; }
         }
 
         /// <summary>

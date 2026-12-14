@@ -136,6 +136,32 @@ namespace GnuPG.Net.Tests
         }
 
         [TestMethod]
+        public async Task Fingerprint_SelectsKeyForEncryptSignExportAndList()
+        {
+            KeyId byFingerprint = new KeyId(_key.FingerPrint);
+            Assert.IsTrue(byFingerprint.IsFingerPrint);
+
+            string plain = _home.NewFile("fpr-" + Guid.NewGuid().ToString("N") + ".txt", "selected by fingerprint");
+            string encrypted = plain + ".gpg";
+            string decrypted = plain + ".out";
+            await Client.EncryptFileAsync(plain, encrypted, new[] { byFingerprint });
+            await Client.DecryptFileAsync(encrypted, decrypted, TestGpgHome.Passphrase);
+            Assert.AreEqual(File.ReadAllText(plain), File.ReadAllText(decrypted));
+
+            string signed = plain + ".sig.gpg";
+            await Client.SignFileAsync(byFingerprint, plain, signed, TestGpgHome.Passphrase);
+            GpgVerifySignature verify = await Client.VerifyFileAsync(signed);
+            Assert.IsTrue(verify.IsGoodSignature);
+
+            string exported = await Client.ExportPublicKeyAsync(byFingerprint);
+            StringAssert.StartsWith(exported, "-----BEGIN PGP PUBLIC KEY BLOCK-----");
+
+            IList<Key> keys = await Client.ListPublicKeysAsync(new[] { byFingerprint });
+            Assert.AreEqual(1, keys.Count);
+            Assert.AreEqual(_key.FingerPrint, keys[0].FingerPrint);
+        }
+
+        [TestMethod]
         public async Task SymmetricEncrypt_ThenDecrypt_RoundTrips()
         {
             string plain = _home.NewFile("sym-" + Guid.NewGuid().ToString("N") + ".txt", "symmetric secret");
