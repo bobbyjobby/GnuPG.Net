@@ -35,7 +35,7 @@ namespace GpgApi
     /// <example>
     /// <code>
     /// var gpg = new GpgClient(new GpgOptions { HomeDir = "/path/to/keyring" });
-    /// await gpg.EncryptFileAsync("report.pdf", "report.pdf.gpg", new[] { new KeyId("0123456789ABCDEF") });
+    /// await gpg.EncryptFileAsync("report.pdf", "report.pdf.gpg", new[] { new KeyId("0123456789ABCDEF0123456789ABCDEF01234567") });
     /// </code>
     /// </example>
     public sealed class GpgClient

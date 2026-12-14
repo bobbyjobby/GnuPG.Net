@@ -48,11 +48,62 @@ namespace GnuPG.Net.Tests
         }
 
         [TestMethod]
+        public void IsValidAcceptsFingerprints()
+        {
+            Assert.IsTrue(KeyId.IsValid("0123456789abcdef0123456789ABCDEF01234567"));
+            Assert.IsTrue(KeyId.IsValid("0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"));
+        }
+
+        [TestMethod]
+        public void IsValidRejectsNonHexAndOtherLengths()
+        {
+            Assert.IsFalse(KeyId.IsValid("0123456789ABCDEG"));
+            Assert.IsFalse(KeyId.IsValid("ZZZZZZZZZZZZZZZZ"));
+            Assert.IsFalse(KeyId.IsValid("89ABCDEF"));
+            Assert.IsFalse(KeyId.IsValid("0123456789ABCDEF0"));
+            Assert.IsFalse(KeyId.IsValid("0123456789ABCDEF0123456789ABCDEF0123456"));
+            Assert.IsFalse(KeyId.IsValid("0123 4567 89AB CDEF 0123 4567 89AB CDEF 0123 4567"));
+            Assert.IsFalse(KeyId.IsValid("0x0123456789ABCDEF"));
+            Assert.IsFalse(KeyId.IsValid("0123456789ABCDE\n"));
+        }
+
+        [TestMethod]
+        public void FingerprintIsNormalisedToUpperCase()
+        {
+            KeyId keyId = new KeyId("0123456789abcdef0123456789abcdef01234567");
+            Assert.AreEqual("0123456789ABCDEF0123456789ABCDEF01234567", keyId.ToString());
+            Assert.IsTrue(keyId.IsFingerPrint);
+            Assert.IsFalse(new KeyId("0123456789ABCDEF").IsFingerPrint);
+        }
+
+        [TestMethod]
+        public void KeyIdFromFingerPrint()
+        {
+            KeyId keyId = new KeyId(new FingerPrint("0123456789ABCDEF0123456789ABCDEF01234567"));
+            Assert.AreEqual(new KeyId("0123456789ABCDEF0123456789ABCDEF01234567"), keyId);
+            Assert.IsTrue(keyId.IsFingerPrint);
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(InvalidKeyIdException))]
+        public void KeyIdFromNullFingerPrint()
+        {
+            new KeyId((FingerPrint)null);
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(InvalidKeyIdException))]
+        public void KeyIdFromFingerPrintRejectsLongKeyId()
+        {
+            new KeyId(new FingerPrint("0123456789ABCDEF"));
+        }
+
+        [TestMethod]
         [Owner("Jimmy Gilles (jimmygilles@gmail.com)")]
         [ExpectedException(typeof(InvalidKeyIdException))]
         public void KeyIdConstructorTest1()
         {
-            new KeyId(null);
+            new KeyId((String)null);
         }
 
         [TestMethod]
