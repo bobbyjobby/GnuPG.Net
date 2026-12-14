@@ -46,7 +46,7 @@ namespace GpgApi
     {
         public String EncryptedFileName { get; private set; }
         public String DecryptedFileName { get; private set; }
-        public Int32 DecryptedDataLength { get; private set; }      // Taille des données décryptées.
+        public Int64 DecryptedDataLength { get; private set; }      // Taille des données décryptées (Int64: files can exceed 2 GiB).
         public DataType DecryptedDataType { get; private set; }     // Le type de données décryptées (binaires, texte, etc.)
         public DateTime EncryptionDateTime { get; private set; }    // La date à laquelle les données ont été encryptées
         public String OriginalFileName { get; private set; }        // Le nom original du fichier encrypté. Si les données ne proviennent pas d'un fichier, ce sera null
@@ -140,7 +140,7 @@ namespace GpgApi
                 case GpgKeyword.NEED_PASSPHRASE:
                 {
                     String[] parts = line.Split(' ');
-                    _keyId = parts[1];
+                    _keyId = parts.Length > 1 ? parts[1] : null;
                     _isSymmetric = false;
                     break;
                 }
@@ -159,7 +159,9 @@ namespace GpgApi
 
                 case GpgKeyword.PLAINTEXT_LENGTH:
                 {
-                    DecryptedDataLength = Int32.Parse(line, CultureInfo.InvariantCulture);
+                    Int64 length;
+                    if (Int64.TryParse(line.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out length))
+                        DecryptedDataLength = length;
                     break;
                 }
 
@@ -175,8 +177,12 @@ namespace GpgApi
                         case "75": DecryptedDataType = DataType.Utf8Text; break;
                     }
 
-                    EncryptionDateTime = Utils.ConvertTimestamp(Double.Parse(parts[1], CultureInfo.InvariantCulture));
-                    OriginalFileName = Uri.UnescapeDataString(parts[2]);
+                    Double timestamp;
+                    if (parts.Length > 1 && Double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out timestamp))
+                        EncryptionDateTime = Utils.ConvertTimestamp(timestamp);
+
+                    if (parts.Length > 2)
+                        OriginalFileName = Uri.UnescapeDataString(parts[2]);
 
                     break;
                 }
@@ -219,15 +225,23 @@ namespace GpgApi
                 case GpgKeyword.VALIDSIG:
                 {
                     String[] parts = line.Split(' ');
+                    if (parts.Length < 3)
+                        break;
 
                     String datetime = parts[2];
                     if (datetime.Contains("T"))
                     {
                         // ISO 8601
-                        SignatureDateTime = DateTime.ParseExact(datetime, "s", CultureInfo.InvariantCulture);
+                        DateTime iso;
+                        if (DateTime.TryParseExact(datetime, "s", CultureInfo.InvariantCulture, DateTimeStyles.None, out iso))
+                            SignatureDateTime = iso;
                     }
                     else
-                        SignatureDateTime = Utils.ConvertTimestamp(Double.Parse(datetime, CultureInfo.InvariantCulture));
+                    {
+                        Double timestamp;
+                        if (Double.TryParse(datetime, NumberStyles.Float, CultureInfo.InvariantCulture, out timestamp))
+                            SignatureDateTime = Utils.ConvertTimestamp(timestamp);
+                    }
 
                     break;
                 }

@@ -305,7 +305,7 @@ namespace GpgApi
                     while (!_aborted && _output.TryDequeue(out output))
                     {
                         Log(output.Str);
-                        result = ProcessLine(output.Str);
+                        result = ProcessLineSafely(output.Str);
 
                         if (result.Status == GpgInterfaceStatus.Success)
                             continue;
@@ -528,6 +528,24 @@ namespace GpgApi
         internal virtual GpgInterfaceResult ProcessLine(String line)
         {
             return GpgInterfaceResult.Success;
+        }
+
+        /// <summary>
+        /// Runs <see cref="ProcessLine"/> and treats a status line that cannot be parsed
+        /// (bad number, value out of range, missing field) as informational: it is logged
+        /// and skipped instead of aborting the whole operation.
+        /// </summary>
+        internal GpgInterfaceResult ProcessLineSafely(String line)
+        {
+            try
+            {
+                return ProcessLine(line);
+            }
+            catch (Exception e) when (e is FormatException || e is OverflowException || e is IndexOutOfRangeException || e is ArgumentOutOfRangeException)
+            {
+                Log("Ignored unparsable status line (" + e.GetType().Name + "): " + line, true);
+                return GpgInterfaceResult.Success;
+            }
         }
 
         // internal AND protected
