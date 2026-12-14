@@ -19,6 +19,7 @@
 #endregion License
 
 using System;
+using System.Collections.Generic;
 
 namespace GpgApi
 {
@@ -27,6 +28,12 @@ namespace GpgApi
         public GpgInterfaceStatus Status { get; private set; }
         public GpgInterfaceMessage Message { get; private set; }
         public Object Data { get; private set; }
+
+        /// <summary>
+        /// The last lines gpg wrote to stderr, oldest first, when the operation failed. Empty otherwise.
+        /// These usually say why gpg failed (for example "gpg: decryption failed: No secret key").
+        /// </summary>
+        public IReadOnlyList<String> ErrorOutput { get; private set; }
 
         internal static readonly GpgInterfaceResult Started = new GpgInterfaceResult(GpgInterfaceStatus.Started);
         internal static readonly GpgInterfaceResult Success = new GpgInterfaceResult(GpgInterfaceStatus.Success);
@@ -38,6 +45,19 @@ namespace GpgApi
             Status = status;
             Message = message;
             Data = data;
+            ErrorOutput = Array.Empty<String>();
+        }
+
+        /// <summary>
+        /// Returns a copy of this result carrying <paramref name="errorOutput"/>.
+        /// A copy, because some results (such as <see cref="UserAbort"/>) are shared instances.
+        /// </summary>
+        internal GpgInterfaceResult WithErrorOutput(IReadOnlyList<String> errorOutput)
+        {
+            return new GpgInterfaceResult(Status, Message, Data)
+            {
+                ErrorOutput = errorOutput ?? Array.Empty<String>()
+            };
         }
     }
 }

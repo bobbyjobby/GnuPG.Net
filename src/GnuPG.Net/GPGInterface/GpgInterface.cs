@@ -23,6 +23,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Security;
@@ -108,6 +109,14 @@ namespace GpgApi
         private EventWaitHandle _outputEventWait = null;
         private EventWaitHandle _abortedEventWait = null;
         private EventWaitHandle _exitedEventWait = null;
+
+        /// <summary>How many of gpg's most recent stderr lines are kept for <see cref="GpgInterfaceResult.ErrorOutput"/>.</summary>
+        internal const Int32 MaxErrorOutputLines = 20;
+
+        private static readonly TimeSpan ErrorOutputDrainTimeout = TimeSpan.FromSeconds(2);
+        private readonly Queue<String> _errorOutput = new Queue<String>();
+        private readonly ManualResetEventSlim _errorOutputClosed = new ManualResetEventSlim(false);
+        private volatile Boolean _errorReadStarted = false;
 
         static GpgInterface()
         {
@@ -266,6 +275,7 @@ namespace GpgApi
 
                 _process.Start();
                 _process.BeginErrorReadLine();
+                _errorReadStarted = true;
 
                 _outputThread = new Thread(OutputReader) { Name = ToString() + " - OutputReader", IsBackground = true };
                 _outputThread.Start();
@@ -351,7 +361,35 @@ namespace GpgApi
                 CleanUp();
             }
 
+            // gpg explains most failures only on stderr; hand that explanation to the caller.
+            if (result != null && result.Status == GpgInterfaceStatus.Error)
+            {
+                IReadOnlyList<String> errorOutput = GetErrorOutput();
+                if (errorOutput.Count > 0)
+                    result = result.WithErrorOutput(errorOutput);
+            }
+
             return result;
+        }
+
+        /// <summary>The last <see cref="MaxErrorOutputLines"/> lines gpg wrote to stderr during this run.</summary>
+        internal IReadOnlyList<String> GetErrorOutput()
+        {
+            lock (_errorOutput)
+                return _errorOutput.ToArray();
+        }
+
+        internal void AddErrorOutput(String line)
+        {
+            if (String.IsNullOrWhiteSpace(line))
+                return;
+
+            lock (_errorOutput)
+            {
+                _errorOutput.Enqueue(line);
+                while (_errorOutput.Count > MaxErrorOutputLines)
+                    _errorOutput.Dequeue();
+            }
         }
 
         /// <summary>
@@ -433,6 +471,17 @@ namespace GpgApi
             {
                 if (!_process.HasExited)
                     Utils.KillProcessTree(_process);
+            }
+            catch
+            {
+                // Do nothing
+            }
+
+            // stderr is read asynchronously; give the last lines a moment to arrive after gpg ends.
+            try
+            {
+                if (_errorReadStarted)
+                    _errorOutputClosed.Wait(ErrorOutputDrainTimeout);
             }
             catch
             {
@@ -715,8 +764,15 @@ namespace GpgApi
 
         private void ErrorDataReceived(Object sender, DataReceivedEventArgs e)
         {
-            if (e.Data != null)
-                Log(e.Data, true);
+            if (e.Data == null)
+            {
+                // End of stream: gpg closed stderr.
+                try { _errorOutputClosed.Set(); } catch (ObjectDisposedException) { }
+                return;
+            }
+
+            AddErrorOutput(e.Data);
+            Log(e.Data, true);
         }
     }
 }

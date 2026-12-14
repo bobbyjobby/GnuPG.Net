@@ -52,7 +52,12 @@ namespace GpgApi
             else if (result.Data != null)
                 detail += " (" + result.Data + ")";
 
-            return operation + " failed: " + detail;
+            string message = operation + " failed: " + detail;
+
+            if (result.ErrorOutput != null && result.ErrorOutput.Count > 0)
+                message += Environment.NewLine + string.Join(Environment.NewLine, result.ErrorOutput);
+
+            return message;
         }
     }
 }
