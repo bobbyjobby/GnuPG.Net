@@ -19,7 +19,6 @@
 #endregion License
 
 using System;
-using System.Text.RegularExpressions;
 
 namespace GpgApi
 {
@@ -29,16 +28,33 @@ namespace GpgApi
     /// </summary>
     public sealed class Email : IEquatable<Email>
     {
-        private static readonly Regex _regex = new Regex(@"^([a-zA-Z0-9_\-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([a-zA-Z0-9\-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$", RegexOptions.Compiled);
-
         /// <summary>
         /// Determines whether an email address is valid or not.
         /// </summary>
+        /// <remarks>
+        /// This is a deliberately loose check that leaves the final say to gpg. An address is
+        /// accepted when it has exactly one <c>@</c>, a non-empty local part and domain, and
+        /// contains no whitespace, control characters, <c>&lt;</c> or <c>&gt;</c>. Plus
+        /// addressing, long top-level domains and internationalised domains are accepted.
+        /// </remarks>
         /// <param name="email">The email address to check.</param>
         /// <returns>true if the email address is valid; otherwise false.</returns>
         public static Boolean IsValid(String email)
         {
-            return !String.IsNullOrEmpty(email) && _regex.IsMatch(email);
+            if (String.IsNullOrEmpty(email))
+                return false;
+
+            Int32 at = email.IndexOf('@');
+            if (at <= 0 || at == email.Length - 1 || email.IndexOf('@', at + 1) >= 0)
+                return false;
+
+            foreach (Char c in email)
+            {
+                if (c == '<' || c == '>' || Char.IsWhiteSpace(c) || Char.IsControl(c))
+                    return false;
+            }
+
+            return true;
         }
 
         private readonly String _email;
