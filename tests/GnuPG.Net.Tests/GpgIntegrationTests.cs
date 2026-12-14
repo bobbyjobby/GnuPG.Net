@@ -220,6 +220,29 @@ namespace GnuPG.Net.Tests
         }
 
         [TestMethod]
+        public void PerInstanceOptions_TakePrecedenceOverStatics()
+        {
+            _ = Client;
+            string oldExe = GpgInterface.ExePath, oldHome = GpgInterface.HomeDir;
+            try
+            {
+                GpgInterface.ExePath = Path.Combine(Path.GetTempPath(), "definitely-not-gpg");
+                GpgInterface.HomeDir = Path.Combine(Path.GetTempPath(), "definitely-not-a-keyring-" + Guid.NewGuid().ToString("N"));
+
+                var list = new GpgListPublicKeys { Options = new GpgOptions { ExePath = _home.GpgPath, HomeDir = _home.Path } };
+                GpgInterfaceResult result = list.Execute();
+
+                Assert.AreEqual(GpgInterfaceStatus.Success, result.Status);
+                Assert.IsTrue(list.Keys.Any(k => k.FingerPrint == _fingerprint));
+            }
+            finally
+            {
+                GpgInterface.ExePath = oldExe;
+                GpgInterface.HomeDir = oldHome;
+            }
+        }
+
+        [TestMethod]
         public async Task LegacyStaticApi_StillWorks()
         {
             _ = Client;

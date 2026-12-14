@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- The static `GpgInterface.ExePath`, `HomeDir` and `SynchronizationContext` are marked `[Obsolete]`. Use `GpgOptions` for settings and `await RunAsync(...)` instead of marshalling callbacks. They keep working for now.
+
 ## 2.0.0-preview.1
 
 First release of GnuPG.Net, forked from GpgApi 1.5.0 (Jimmy Gilles, 2013) by way of a netstandard2.0 port.

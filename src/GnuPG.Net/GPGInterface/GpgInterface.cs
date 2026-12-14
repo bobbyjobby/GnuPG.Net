@@ -49,17 +49,38 @@ namespace GpgApi
 
         private static readonly Version LoopbackPinentryVersion = new Version(2, 1);
 
+        internal const String StaticSettingsObsoleteMessage =
+            "Process-wide static settings affect every operation. Set GpgOptions on each instance (GpgInterface.Options or new GpgClient(options)) instead.";
+
+        internal const String SynchronizationContextObsoleteMessage =
+            "Marshalling callbacks with SynchronizationContext.Send from the gpg worker thread can deadlock a UI app that blocks on the result. " +
+            "Use RunAsync and await it; continuations then resume on the caller's context.";
+
         /// <summary>
-        /// Default absolute path to the GPG executable, used when <see cref="Options"/> does not set one.
+        /// Process-wide default path to the gpg executable, used when <see cref="Options"/> does not set one.
         /// When both are null, gpg is located automatically with <see cref="GpgLocator.Find"/>.
         /// </summary>
+        /// <remarks>Obsolete: use <see cref="GpgOptions.ExePath"/> instead.</remarks>
+        [Obsolete(StaticSettingsObsoleteMessage)]
         public static String ExePath { get; set; }
 
         /// <summary>
-        /// Default GnuPG home directory, used when <see cref="Options"/> does not set one.
+        /// Process-wide default GnuPG home directory, used when <see cref="Options"/> does not set one.
         /// </summary>
+        /// <remarks>Obsolete: use <see cref="GpgOptions.HomeDir"/> instead.</remarks>
+        [Obsolete(StaticSettingsObsoleteMessage)]
         public static String HomeDir { get; set; }
 
+        /// <summary>
+        /// When set, events, passphrase callbacks and <c>ExecuteAsync</c> completions are marshalled to this
+        /// context with <see cref="System.Threading.SynchronizationContext.Send"/>. Null by default.
+        /// </summary>
+        /// <remarks>
+        /// Obsolete: <c>Send</c> blocks the gpg worker thread until the context runs the callback, so a UI
+        /// thread that waits on the operation (for example with <c>.Result</c>) deadlocks. Use
+        /// <see cref="RunAsync"/> with <c>await</c> instead, and marshal inside your own callbacks if needed.
+        /// </remarks>
+        [Obsolete(SynchronizationContextObsoleteMessage)]
         public static SynchronizationContext SynchronizationContext { get; set; }
 
         public event GpgInterfaceEventHandler GpgInterfaceEvent;
@@ -78,7 +99,8 @@ namespace GpgApi
         public TextWriter LogWriter { get; set; }
 
         /// <summary>
-        /// Per-operation settings. When null, the static <see cref="ExePath"/> and <see cref="HomeDir"/> are used.
+        /// Per-operation settings (gpg path, home directory, timeout). Unset values fall back to the
+        /// obsolete static <see cref="ExePath"/> and <see cref="HomeDir"/>, then to automatic discovery.
         /// </summary>
         public GpgOptions Options { get; set; }
 
@@ -109,12 +131,6 @@ namespace GpgApi
         private EventWaitHandle _abortedEventWait = null;
         private EventWaitHandle _exitedEventWait = null;
 
-        static GpgInterface()
-        {
-            ExePath = null;
-            SynchronizationContext = null;
-        }
-
         internal GpgInterface()
         {
             AskPassphrase = null;
@@ -123,18 +139,32 @@ namespace GpgApi
 
         // ----------------------------------------------------------------------------------------
 
+        /// <summary>
+        /// Runs <paramref name="callback"/> on the calling thread, or on the obsolete static
+        /// <see cref="SynchronizationContext"/> when one has been set (legacy behaviour).
+        /// </summary>
+        private static void InvokeCallback(Action callback)
+        {
+#pragma warning disable CS0618 // Legacy opt-in marshalling; removed together with the static.
+            SynchronizationContext context = SynchronizationContext;
+#pragma warning restore CS0618
+
+            if (context == null)
+                callback();
+            else
+                context.Send(delegate { callback(); }, null);
+        }
+
         // internal AND protected
         internal void EmitEvent(GpgInterfaceResult result)
         {
             Log(result.Status.ToString());
 
-            if (GpgInterfaceEvent == null)
+            GpgInterfaceEventHandler handler = GpgInterfaceEvent;
+            if (handler == null)
                 return;
 
-            if (SynchronizationContext == null)
-                GpgInterfaceEvent(this, result);
-            else
-                SynchronizationContext.Send(delegate { GpgInterfaceEvent(this, result); }, null);
+            InvokeCallback(delegate { handler(this, result); });
         }
 
         // internal AND protected
@@ -157,10 +187,7 @@ namespace GpgApi
                 }
             };
 
-            if (SynchronizationContext == null)
-                ask();
-            else
-                SynchronizationContext.Send(delegate { ask(); }, null);
+            InvokeCallback(ask);
 
             _tries++;
 
@@ -206,10 +233,7 @@ namespace GpgApi
                 if (completed == null)
                     return;
 
-                if (SynchronizationContext == null)
-                    completed(result);
-                else
-                    SynchronizationContext.Send(delegate { completed(result); }, null);
+                InvokeCallback(delegate { completed(result); });
             });
 
             thread.Name = ToString();
@@ -375,7 +399,9 @@ namespace GpgApi
 
         private void ResolveExecutable()
         {
+#pragma warning disable CS0618 // The obsolete statics remain a fallback until they are removed.
             String exePath = (Options != null ? Options.ExePath : null) ?? ExePath ?? GpgLocator.Find();
+#pragma warning restore CS0618
 
             if (String.IsNullOrEmpty(exePath))
                 throw new FileNotFoundException(
@@ -577,7 +603,9 @@ namespace GpgApi
 
         private Process GetProcess(String arguments)
         {
+#pragma warning disable CS0618 // The obsolete statics remain a fallback until they are removed.
             String homeDir = (Options != null ? Options.HomeDir : null) ?? HomeDir;
+#pragma warning restore CS0618
             if (String.IsNullOrWhiteSpace(homeDir))
                 homeDir = String.Empty;
             else

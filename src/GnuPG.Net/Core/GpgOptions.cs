@@ -26,20 +26,20 @@ namespace GpgApi
 {
     /// <summary>
     /// Per-operation settings for running gpg. Pass an instance to <see cref="GpgInterface.Options"/>
-    /// (or to <see cref="GpgClient"/>) instead of using the global static
+    /// (or to <see cref="GpgClient"/>) instead of using the obsolete process-wide static
     /// <see cref="GpgInterface.ExePath"/> / <see cref="GpgInterface.HomeDir"/> properties.
     /// </summary>
     public sealed class GpgOptions
     {
         /// <summary>
-        /// Absolute path to the gpg executable. When null, <see cref="GpgInterface.ExePath"/> is used,
+        /// Absolute path to the gpg executable. When null, the obsolete static <see cref="GpgInterface.ExePath"/> is used,
         /// and if that is also null the executable is located automatically (see <see cref="GpgLocator"/>).
         /// </summary>
         public string? ExePath { get; set; }
 
         /// <summary>
         /// GnuPG home directory (keyring location), passed as <c>--homedir</c>.
-        /// When null, <see cref="GpgInterface.HomeDir"/> is used, then gpg's own default.
+        /// When null, the obsolete static <see cref="GpgInterface.HomeDir"/> is used, then gpg's own default.
         /// </summary>
         public string? HomeDir { get; set; }
 
