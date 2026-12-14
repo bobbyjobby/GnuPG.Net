@@ -59,12 +59,13 @@ namespace GpgApi
         private List<KeyId> _filters = null;
 
         // internal AND protected
-        internal override String Arguments()
+        internal override List<String> Arguments()
         {
-            String arguments = "--status-fd=2 --fixed-list-mode --with-colons --with-fingerprint --list-secret-keys";
+            List<String> arguments = new List<String> { "--status-fd=2", "--fixed-list-mode", "--with-colons", "--with-fingerprint", "--list-secret-keys" };
 
             if (_filters != null)
-                arguments += " " + String.Join(" ", _filters);
+                foreach (KeyId filter in _filters)
+                    arguments.Add(filter.ToString());
 
             return arguments;
         }

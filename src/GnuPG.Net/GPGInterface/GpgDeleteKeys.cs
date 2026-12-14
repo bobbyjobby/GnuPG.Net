@@ -50,9 +50,12 @@ namespace GpgApi
         }
 
         // internal AND protected
-        internal override String Arguments()
+        internal override List<String> Arguments()
         {
-            return (SecretOnly ? "--delete-secret-key " : "--delete-secret-and-public-key ") + String.Join(" ", KeyIds);
+            List<String> args = new List<String> { SecretOnly ? "--delete-secret-key" : "--delete-secret-and-public-key" };
+            foreach (KeyId keyId in KeyIds)
+                args.Add(keyId.ToString());
+            return args;
         }
 
         // internal AND protected

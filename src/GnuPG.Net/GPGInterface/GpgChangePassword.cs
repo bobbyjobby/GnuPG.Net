@@ -19,6 +19,7 @@
 #endregion License
 
 using System;
+using System.Collections.Generic;
 using System.Security;
 
 namespace GpgApi
@@ -46,9 +47,9 @@ namespace GpgApi
         private Boolean _isNewPassword = false;
 
         // internal AND protected
-        internal override String Arguments()
+        internal override List<String> Arguments()
         {
-            return "--edit-key " + KeyId + " passwd save";
+            return new List<String> { "--edit-key", KeyId.ToString(), "passwd", "save" };
         }
 
         // internal AND protected

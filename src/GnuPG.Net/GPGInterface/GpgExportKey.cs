@@ -21,6 +21,7 @@
 #endregion License
 
 using System;
+using System.Collections.Generic;
 using System.Text;
 
 namespace GpgApi
@@ -59,10 +60,9 @@ namespace GpgApi
         private StringBuilder exported_key = new StringBuilder();
 
         // internal AND protected
-        internal override String Arguments()
+        internal override List<String> Arguments()
         {
-            String export = PrivateKey ? "--export-secret-keys " : "--export ";
-            return "--armor " + export + KeyId;
+            return new List<String> { "--armor", PrivateKey ? "--export-secret-keys" : "--export", KeyId.ToString() };
         }
 
         // internal AND protected

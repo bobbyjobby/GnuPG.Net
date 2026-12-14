@@ -75,44 +75,47 @@ namespace GpgApi
         private Boolean _isSymmetric = false;
 
         // internal AND protected
-        internal override String Arguments()
+        internal override List<String> Arguments()
         {
-            String args = "";
-
-            args += "--output " + Utils.EscapePath(EncryptedFileName) + " ";
+            List<String> args = new List<String> { "--output", EncryptedFileName };
 
             if (Armored)
-                args += "--armor ";
+                args.Add("--armor");
 
             if (HideUserIds)
-                args += "--throw-keyids ";
+                args.Add("--throw-keyids");
 
             if (SignatureKeyId != null)
             {
-                args += "--sign ";
-                args += "--local-user " + SignatureKeyId + " ";
+                args.Add("--sign");
+                args.Add("--local-user");
+                args.Add(SignatureKeyId.ToString());
             }
 
             if (CipherAlgorithm != CipherAlgorithm.None)
             {
-                args += "--symmetric ";
-                args += "--cipher-algo " + GpgConvert.ToName(CipherAlgorithm) + " ";
+                args.Add("--symmetric");
+                args.Add("--cipher-algo");
+                args.Add(GpgConvert.ToName(CipherAlgorithm));
             }
 
             if (Recipients != null)
             {
-                String recipients = String.Empty;
+                List<String> recipients = new List<String>();
                 foreach (KeyId recipient in Recipients)
-                    recipients += "--recipient " + recipient + " ";
-
-                if (recipients.Length > 0)
                 {
-                    args += "--encrypt ";
-                    args += recipients;
+                    recipients.Add("--recipient");
+                    recipients.Add(recipient.ToString());
+                }
+
+                if (recipients.Count > 0)
+                {
+                    args.Add("--encrypt");
+                    args.AddRange(recipients);
                 }
             }
 
-            args += Utils.EscapePath(FileName);
+            args.Add(FileName);
 
             return args;
         }

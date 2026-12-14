@@ -21,6 +21,7 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
 
 namespace GpgApi
 {
@@ -49,13 +50,21 @@ namespace GpgApi
         public TimeSpan? Timeout { get; set; }
 
         /// <summary>
-        /// Extra arguments appended to every gpg invocation (for example <c>--trust-model always</c>).
+        /// Extra arguments added to every gpg invocation, one element per argument, for example
+        /// <c>{ "--trust-model", "always" }</c>. Each element is passed to gpg as exactly one argument,
+        /// so values containing spaces need no quoting.
         /// </summary>
-        public string? ExtraArguments { get; set; }
+        public IList<string> ExtraArguments { get; set; } = new List<string>();
 
         /// <summary>
-        /// Returns a shallow copy of these options.
+        /// Returns a copy of these options. <see cref="ExtraArguments"/> is copied into a new list,
+        /// so changing the copy's list does not affect the original.
         /// </summary>
-        public GpgOptions Clone() => (GpgOptions)MemberwiseClone();
+        public GpgOptions Clone()
+        {
+            var copy = (GpgOptions)MemberwiseClone();
+            copy.ExtraArguments = ExtraArguments == null ? new List<string>() : new List<string>(ExtraArguments);
+            return copy;
+        }
     }
 }

@@ -90,7 +90,7 @@ To run one of these classes with a client's options and get exceptions on failur
 
 On GnuPG 2.1 and later, GnuPG.Net turns on `--pinentry-mode loopback`. Passphrases then come from your code through `PassphraseProvider` (a `string`) or `AskPassphrase` (a `SecureString`), and no pinentry dialog appears. Loopback mode is allowed by default from GnuPG 2.2. On 2.1, add `allow-loopback-pinentry` to `gpg-agent.conf`.
 
-gpg-agent caches passphrases. To make every call ask again, add `--no-symkey-cache` or configure the agent's cache TTL. You can pass extra flags like these with `GpgOptions.ExtraArguments`.
+gpg-agent caches passphrases. To make every call ask again, add `--no-symkey-cache` or configure the agent's cache TTL. You can pass extra flags like these with `GpgOptions.ExtraArguments`, one list element per argument (for example `options.ExtraArguments.Add("--no-symkey-cache")`).
 
 ## .NET Framework
 

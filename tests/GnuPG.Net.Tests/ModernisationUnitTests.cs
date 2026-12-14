@@ -20,6 +20,7 @@
 
 using System;
 using System.Diagnostics;
+using System.Linq;
 using GpgApi;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -68,11 +69,13 @@ namespace GnuPG.Net.Tests
         [TestMethod]
         public void GpgOptions_CloneIsIndependent()
         {
-            var a = new GpgOptions { HomeDir = "/a", ExtraArguments = "--x" };
+            var a = new GpgOptions { HomeDir = "/a", ExtraArguments = { "--x" } };
             var b = a.Clone();
             b.HomeDir = "/b";
+            b.ExtraArguments.Add("--y");
             Assert.AreEqual("/a", a.HomeDir);
-            Assert.AreEqual("--x", b.ExtraArguments);
+            CollectionAssert.AreEqual(new[] { "--x" }, a.ExtraArguments.ToArray());
+            CollectionAssert.AreEqual(new[] { "--x", "--y" }, b.ExtraArguments.ToArray());
         }
     
         [DataTestMethod]

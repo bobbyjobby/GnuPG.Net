@@ -19,6 +19,7 @@
 #endregion License
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 
@@ -48,9 +49,9 @@ namespace GpgApi
         }
 
         // internal AND protected
-        internal override String Arguments()
+        internal override List<String> Arguments()
         {
-            return "--verify " + Utils.EscapePath(FileName);
+            return new List<String> { "--verify", FileName };
         }
 
         // internal AND protected

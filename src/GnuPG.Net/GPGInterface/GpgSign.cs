@@ -19,6 +19,7 @@
 #endregion License
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Security;
@@ -62,16 +63,9 @@ namespace GpgApi
         }
 
         // internal AND protected
-        internal override String Arguments()
+        internal override List<String> Arguments()
         {
-            String args = "";
-
-            args += "--output " + Utils.EscapePath(SignedFileName) + " ";
-            args += Armored ? "--clearsign " : "--sign ";
-            args += "--local-user " + SignatureKeyId + " ";
-            args += Utils.EscapePath(FileName);
-
-            return args;
+            return new List<String> { "--output", SignedFileName, Armored ? "--clearsign" : "--sign", "--local-user", SignatureKeyId.ToString(), FileName };
         }
 
         // internal AND protected

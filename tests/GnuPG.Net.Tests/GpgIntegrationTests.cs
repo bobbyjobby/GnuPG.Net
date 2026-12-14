@@ -205,7 +205,7 @@ namespace GnuPG.Net.Tests
 
             // A fresh client with symmetric-key caching disabled, so the agent can't answer for us.
             var options = _home.Options.Clone();
-            options.ExtraArguments += " --no-symkey-cache";
+            options.ExtraArguments.Add("--no-symkey-cache");
             var client = new GpgClient(options);
 
             await Assert.ThrowsExceptionAsync<GpgOperationException>(() => client.DecryptFileAsync(encrypted, plain + ".out", "wrong-passphrase"));

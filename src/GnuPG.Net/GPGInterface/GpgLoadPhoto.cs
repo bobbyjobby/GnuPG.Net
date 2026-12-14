@@ -21,6 +21,8 @@
 #endregion License
 
 using System;
+using System.Globalization;
+using System.Collections.Generic;
 using System.IO;
 
 namespace GpgApi
@@ -57,11 +59,11 @@ namespace GpgApi
         }
 
         // internal AND protected
-        internal override String Arguments()
+        internal override List<String> Arguments()
         {
             // The "viewer" just prints the path of the (kept) temporary file, which we then read.
-            String output = Utils.IsWindows ? "\"cmd /C echo %I\"" : "\"echo %I\"";
-            return "--photo-viewer " + output + " --edit-key " + KeyId + " uid " + Index + " showphoto quit";
+            String viewer = Utils.IsWindows ? "cmd /C echo %I" : "echo %I";
+            return new List<String> { "--photo-viewer", viewer, "--edit-key", KeyId.ToString(), "uid", Index.ToString(CultureInfo.InvariantCulture), "showphoto", "quit" };
         }
 
         // internal AND protected
