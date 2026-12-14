@@ -89,9 +89,9 @@ namespace GpgApi
                 {
                     switch (line)
                     {
-                        case "keygen.name": WriteLine(EncodeString(Name)); break;
-                        case "keygen.email": WriteLine(EncodeString(Email)); break;
-                        case "keygen.comment": WriteLine(EncodeString(Comment)); break;
+                        case "keygen.name": WriteLine(Name); break;
+                        case "keygen.email": WriteLine(Email); break;
+                        case "keygen.comment": WriteLine(Comment); break;
                     }
 
                     break;

@@ -125,9 +125,9 @@ namespace GpgApi
                         case "keygen.algo": WriteLine(GpgConvert.ToId(Algorithm)); break;
                         case "keygen.size": WriteLine(Size); break;
                         case "keygen.valid": WriteLine(GpgConvert.ToDays(ExpirationDate)); break;
-                        case "keygen.name": WriteLine(EncodeString(Name)); break;
-                        case "keygen.email": WriteLine(EncodeString(Email)); break;
-                        case "keygen.comment": WriteLine(EncodeString(Comment)); break;
+                        case "keygen.name": WriteLine(Name); break;
+                        case "keygen.email": WriteLine(Email); break;
+                        case "keygen.comment": WriteLine(Comment); break;
                     }
 
                     break;
